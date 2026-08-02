@@ -1,0 +1,14 @@
+{
+  "name": "quark-direct-browser-downloader",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "npm run build --silent && node scripts/check.mjs",
+    "test": "node --test --test-reporter=spec"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  }
+}

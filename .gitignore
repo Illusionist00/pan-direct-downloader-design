@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build/test artifacts
+artifacts/
+
+# Chrome extension generated metadata (created when loading unpacked)
+_metadata/
+
+# Superpowers internal tracking
+.superpowers/
+
+# Third-party reference material (LinkSwift) - not used by the build
+linkswift-main.json
+linkswift-main.user.js
+linkswift-tree.json
+
+# Local secrets / tokens / runtime files
+.gh-token
+*.pid
+*.log
