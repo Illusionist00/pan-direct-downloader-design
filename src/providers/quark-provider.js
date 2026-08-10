@@ -137,7 +137,33 @@ function quarkErrorToDownloadError(error) {
 export function createQuarkProvider({ fetchImpl, shareUrl, client: injectedClient } = {}) {
   const client = injectedClient || createQuarkClient({ fetchImpl, shareUrl });
   let cancelled = false;
+  let saveThenDownload = false;
   const endpointCache = createEndpointCache();
+
+  async function saveThenDownloadFlow(item, { signal } = {}) {
+    const fileId = item?.rawId || item?.id;
+    const name = String(item?.name || "");
+    if (!fileId || !name) {
+      throw createDownloadError("QUARK_SAVE_PARAMS_MISSING", "缺少文件信息，无法执行转存后下载", {
+        category: "user", retryable: false
+      });
+    }
+    // 1) 转存分享文件到个人网盘根目录
+    await client.saveShareFiles({ fileIds: [fileId], signal });
+    // 2) 定位转存后的个人盘文件（按文件名匹配）
+    const list = await client.listPersonalFiles({ pdirFid: "0", signal });
+    const saved = (list.items || []).find(
+      (entry) => !Number(entry?.dir || 0) && String(entry?.file_name || "") === name
+    );
+    if (!saved) {
+      throw createDownloadError("QUARK_SAVE_NOT_FOUND", "转存后未在个人网盘根目录找到该文件，请重试", {
+        category: "network", retryable: true
+      });
+    }
+    // 3) 用个人网盘通道签发直链
+    const resolved = await client.resolvePersonalDownload({ fid: saved.fid, signal });
+    return createSignedUrl({ url: resolved.downloadUrl, source: "saved" });
+  }
 
   function matches(url) {
     try {
@@ -188,6 +214,18 @@ export function createQuarkProvider({ fetchImpl, shareUrl, client: injectedClien
       throw createDownloadError("CANCELLED", "操作已取消", {
         category: "user", retryable: false
       });
+    }
+    if (saveThenDownload && typeof client.saveShareFiles === "function") {
+      try {
+        return await saveThenDownloadFlow(item, { signal });
+      } catch (error) {
+        if (error?.name === "AbortError") {
+          throw createDownloadError("CANCELLED", "操作已取消", {
+            category: "user", retryable: false
+          });
+        }
+        throw quarkErrorToDownloadError(error);
+      }
     }
     // Build a quark-client compatible file object from the CloudItem metadata.
     const quarkFile = {
@@ -339,7 +377,12 @@ export function createQuarkProvider({ fetchImpl, shareUrl, client: injectedClien
     signUrl,
     cancel,
     // Quark-specific extras — prefixed so generic code can ignore them.
-    _quark: { probePcLink, pwdId: client.pwdId }
+    _quark: {
+      probePcLink,
+      pwdId: client.pwdId,
+      setSaveThenDownload(value) { saveThenDownload = Boolean(value); },
+      get saveEnabled() { return saveThenDownload; }
+    }
   };
 }
 

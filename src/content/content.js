@@ -258,6 +258,20 @@ function installUi() {
           </div>
           <p class="profile-status enhanced-status" aria-live="polite"></p>
         </section>
+        <section class="accelerate-settings" aria-label="非会员加速设置">
+          <div class="settings-heading">
+            <h3>非会员加速</h3>
+          </div>
+          <label class="settings-field checkbox-field baidu-txt-field" hidden>
+            <input class="baidu-txt-toggle" type="checkbox">
+            <span>百度 txt 改名加速（&lt;300MB 文件）</span>
+          </label>
+          <label class="settings-field checkbox-field quark-save-field" hidden>
+            <input class="quark-save-toggle" type="checkbox">
+            <span>夸克 转存到个人盘后下载（实验）</span>
+          </label>
+          <p class="profile-status accelerate-status" aria-live="polite"></p>
+        </section>
         <p class="status-line"></p>
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
           <div class="progress-value"></div>
@@ -342,6 +356,11 @@ function installUi() {
   const enhancedDirNameInput = shadow.querySelector(".enhanced-dir-name");
   const enhancedDirPickButton = shadow.querySelector(".enhanced-dir-pick");
   const enhancedStatus = shadow.querySelector(".enhanced-status");
+  const accelerateStatus = shadow.querySelector(".accelerate-status");
+  const baiduTxtField = shadow.querySelector(".baidu-txt-field");
+  const baiduTxtToggle = shadow.querySelector(".baidu-txt-toggle");
+  const quarkSaveField = shadow.querySelector(".quark-save-field");
+  const quarkSaveToggle = shadow.querySelector(".quark-save-toggle");
   const profileSelect = shadow.querySelector(".profile-select");
   const profileNewButton = shadow.querySelector(".profile-new");
   const profileSaveButton = shadow.querySelector(".profile-save");
@@ -392,6 +411,27 @@ function installUi() {
   let exportMenuOpen = false;
   let exportNotice = { message: "", status: "" };
   const isBaiduProvider = providerRuntime.provider.id === "baidu";
+  baiduTxtField.hidden = !isBaiduProvider;
+  quarkSaveField.hidden = isBaiduProvider;
+  if (isBaiduProvider) {
+    chrome.storage.local.get("baidu_access_token")
+      .then((stored) => {
+        providerRuntime.provider._baidu?.setAccessToken?.(String(stored?.baidu_access_token || ""));
+      })
+      .catch(() => {});
+  }
+  baiduTxtToggle.addEventListener("change", () => {
+    providerRuntime.provider._baidu?.setTxtAccelerate?.(baiduTxtToggle.checked);
+    accelerateStatus.textContent = baiduTxtToggle.checked
+      ? "已开启：小于 300MB 的文件将转存、改名 .txt 后下载，完成后自动改回。"
+      : "";
+  });
+  quarkSaveToggle.addEventListener("change", () => {
+    providerRuntime.provider._quark?.setSaveThenDownload?.(quarkSaveToggle.checked);
+    accelerateStatus.textContent = quarkSaveToggle.checked
+      ? "已开启（实验）：文件将先转存到个人网盘再下载，转存的文件保留在个人网盘。"
+      : "";
+  });
   let baiduDirectoryDirty = false;
   let baiduDirectoryRefreshPending = false;
   let enhancedDirectoryHandle = null;

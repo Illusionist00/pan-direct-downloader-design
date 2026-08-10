@@ -1,6 +1,6 @@
 (() => {
   // src/content/styles.css
-  var styles_default = ':host {\n  all: initial;\n  color: #202124;\n  font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;\n  font-size: 14px;\n  letter-spacing: 0;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbutton,\ninput,\nselect {\n  font: inherit;\n  letter-spacing: 0;\n}\n\nbutton:focus-visible,\ninput:focus-visible,\nselect:focus-visible {\n  outline: 2px solid #111827;\n  outline-offset: 2px;\n}\n\n.launcher {\n  align-items: center;\n  background: #1769e0;\n  border: 1px solid #0e5ac9;\n  border-radius: 6px;\n  bottom: 24px;\n  box-shadow: 0 6px 18px rgba(32, 33, 36, 0.22);\n  color: #fff;\n  cursor: pointer;\n  display: flex;\n  gap: 8px;\n  height: 42px;\n  justify-content: center;\n  min-width: 154px;\n  padding: 0 16px;\n  position: fixed;\n  right: 24px;\n  z-index: 2147483646;\n}\n\n.launcher:hover {\n  background: #0f5fcf;\n}\n\n.launcher-icon {\n  font-size: 19px;\n  line-height: 1;\n}\n\n.panel {\n  background: #fff;\n  border: 1px solid #d9dde5;\n  border-radius: 8px;\n  bottom: 76px;\n  box-shadow: 0 12px 32px rgba(32, 33, 36, 0.2);\n  display: flex;\n  flex-direction: column;\n  max-height: min(680px, calc(100vh - 112px));\n  overflow: hidden;\n  position: fixed;\n  right: 24px;\n  width: min(640px, calc(100vw - 48px));\n  z-index: 2147483647;\n}\n\n.panel[hidden],\n.export-menu[hidden],\n.export-status[hidden],\n.command[hidden] {\n  display: none;\n}\n\n.panel-header,\n.panel-footer {\n  align-items: center;\n  display: flex;\n  flex: 0 0 auto;\n  justify-content: space-between;\n  padding: 12px 14px;\n}\n\n.panel-header {\n  border-bottom: 1px solid #e7e9ee;\n  cursor: grab;\n  touch-action: none;\n  user-select: none;\n}\n\n.panel-header:active {\n  cursor: grabbing;\n}\n\n.panel-footer {\n  border-top: 1px solid #e7e9ee;\n  gap: 12px;\n}\n\n.panel-title {\n  font-size: 15px;\n  font-weight: 650;\n  margin: 0;\n}\n\n.header-actions {\n  align-items: center;\n  display: flex;\n  gap: 2px;\n}\n\n.icon-button {\n  align-items: center;\n  background: transparent;\n  border: 0;\n  border-radius: 4px;\n  color: #5f6368;\n  cursor: pointer;\n  display: inline-flex;\n  font-size: 20px;\n  height: 30px;\n  justify-content: center;\n  padding: 0;\n  width: 30px;\n}\n\n.icon-button:hover {\n  background: #f1f3f4;\n  color: #202124;\n}\n\n.panel-body {\n  min-height: 0;\n  overflow: auto;\n  padding: 14px;\n}\n\n.engine-toolbar {\n  align-items: center;\n  border-bottom: 1px solid #e7e9ee;\n  display: flex;\n  gap: 12px;\n  justify-content: space-between;\n  margin: 0 0 12px;\n  min-height: 48px;\n  padding: 0 0 10px;\n}\n\n.native-diagnostic {\n  background: #f7f8fa;\n  border-left: 3px solid #1769e0;\n  color: #3f4752;\n  font-size: 12px;\n  line-height: 18px;\n  margin: 0 0 12px;\n  padding: 8px 10px;\n}\n\n.native-diagnostic[hidden] {\n  display: none;\n}\n\n.native-diagnostic-heading,\n.native-diagnostic-actions {\n  align-items: center;\n  display: flex;\n}\n\n.native-diagnostic-heading {\n  font-weight: 650;\n  gap: 10px;\n  justify-content: space-between;\n}\n\n.native-diagnostic-actions {\n  flex: 0 0 auto;\n  gap: 10px;\n}\n\n.native-diagnostic-status {\n  color: #59616d;\n  margin: 5px 0 0;\n  overflow-wrap: anywhere;\n}\n\n.engine-field {\n  align-items: center;\n  color: #555d68;\n  display: flex;\n  font-size: 12px;\n  gap: 8px;\n  min-width: 0;\n}\n\n.engine-select,\n.profile-select,\n.settings-field input {\n  background: #fff;\n  border: 1px solid #c9cdd4;\n  border-radius: 5px;\n  color: #202124;\n  height: 32px;\n  min-width: 0;\n  padding: 0 9px;\n}\n\n.engine-select {\n  width: 168px;\n}\n\n.engine-summary {\n  color: #6b7280;\n  font-size: 12px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.engine-settings {\n  background: #f7f8fa;\n  border-bottom: 1px solid #e1e4e9;\n  margin: -12px 0 12px;\n  padding: 12px 10px 10px;\n}\n\n.engine-settings[hidden] {\n  display: none;\n}\n\n.settings-heading {\n  align-items: center;\n  display: flex;\n  justify-content: space-between;\n  margin-bottom: 10px;\n}\n\n.settings-heading h3 {\n  font-size: 13px;\n  font-weight: 650;\n  margin: 0;\n}\n\n.text-button {\n  background: transparent;\n  border: 0;\n  color: #1769e0;\n  cursor: pointer;\n  font-size: 12px;\n  padding: 2px 0;\n}\n\n.settings-grid {\n  display: grid;\n  gap: 9px 10px;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  margin-top: 9px;\n}\n\n.settings-field {\n  color: #555d68;\n  display: grid;\n  font-size: 11px;\n  gap: 4px;\n  min-width: 0;\n}\n\n.settings-field.full-width {\n  grid-column: 1 / -1;\n}\n\n.profile-select,\n.settings-field input {\n  width: 100%;\n}\n\n.default-control {\n  align-items: center;\n  color: #34383f;\n  display: inline-flex;\n  font-size: 12px;\n  gap: 7px;\n  margin-top: 10px;\n}\n\n.default-control input {\n  accent-color: #1769e0;\n  height: 16px;\n  margin: 0;\n  width: 16px;\n}\n\n.settings-actions {\n  display: flex;\n  gap: 8px;\n  justify-content: flex-end;\n  margin-top: 10px;\n}\n\n.profile-status {\n  color: #6b7280;\n  font-size: 11px;\n  line-height: 18px;\n  margin: 6px 0 0;\n  min-height: 18px;\n}\n\n.profile-status[data-status="success"] {\n  color: #18794e;\n}\n\n.profile-status[data-status="error"] {\n  color: #b3261e;\n}\n\n.status-line {\n  color: #34383f;\n  font-size: 13px;\n  line-height: 20px;\n  margin: 0 0 10px;\n}\n\n.progress-track {\n  background: #e7e9ee;\n  border-radius: 3px;\n  height: 6px;\n  overflow: hidden;\n  width: 100%;\n}\n\n.progress-value {\n  background: #1769e0;\n  height: 100%;\n  transition: width 160ms ease;\n  width: 0;\n}\n\n.metrics {\n  display: grid;\n  gap: 8px;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  margin: 12px 0;\n}\n\n.metric {\n  min-width: 0;\n}\n\n.metric-value,\n.metric-label {\n  display: block;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.metric-value {\n  color: #202124;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 22px;\n}\n\n.metric-label {\n  color: #6b7280;\n  font-size: 11px;\n  line-height: 16px;\n}\n\n.export-status {\n  background: #eef5ff;\n  border-left: 3px solid #1769e0;\n  color: #344054;\n  font-size: 12px;\n  line-height: 18px;\n  margin: 0 0 10px;\n  overflow-wrap: anywhere;\n  padding: 7px 9px;\n}\n\n.export-status[data-status="success"] {\n  background: #edf8f2;\n  border-color: #18794e;\n  color: #12613e;\n}\n\n.export-status[data-status="warning"] {\n  background: #fff7e8;\n  border-color: #b7791f;\n  color: #7a4d0b;\n}\n\n.export-status[data-status="error"] {\n  background: #fff1f0;\n  border-color: #b3261e;\n  color: #8b1e18;\n}\n\n.notice {\n  align-items: flex-start;\n  background: #fff7e6;\n  border-left: 3px solid #d97706;\n  color: #714b12;\n  display: flex;\n  font-size: 12px;\n  gap: 8px;\n  justify-content: space-between;\n  line-height: 18px;\n  margin: 10px 0;\n  padding: 8px 10px;\n}\n\n.notice.error {\n  background: #fff1f0;\n  border-left-color: #c9362b;\n  color: #8b1e18;\n}\n\n.notice-content {\n  display: grid;\n  gap: 2px;\n  min-width: 0;\n}\n\n.notice-title {\n  font-weight: 650;\n}\n\n.notice-message {\n  overflow-wrap: anywhere;\n}\n\n.notice-action {\n  background: transparent;\n  border: 0;\n  color: #1769e0;\n  cursor: pointer;\n  flex: 0 0 auto;\n  font-size: 12px;\n  line-height: 18px;\n  padding: 0;\n}\n\n.file-list {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.file-row {\n  align-items: center;\n  border-top: 1px solid #eef0f3;\n  display: grid;\n  gap: 6px 10px;\n  grid-template-columns: 22px minmax(0, 1fr) 58px 180px;\n  padding: 10px 0;\n}\n\n.file-select,\n.select-all {\n  accent-color: #1769e0;\n  height: 16px;\n  margin: 0;\n  width: 16px;\n}\n\n.file-info {\n  min-width: 0;\n}\n\n.file-name,\n.file-meta {\n  display: block;\n}\n\n.file-name {\n  color: #30343a;\n  font-size: 12px;\n  line-height: 18px;\n  overflow-wrap: anywhere;\n}\n\n.file-meta {\n  color: #737982;\n  font-size: 11px;\n  line-height: 16px;\n  margin-top: 1px;\n}\n\n.file-progress {\n  background: #e7e9ee;\n  border-radius: 3px;\n  height: 5px;\n  margin-top: 5px;\n  overflow: hidden;\n}\n\n.file-progress-value {\n  background: #1769e0;\n  height: 100%;\n  transition: width 160ms ease;\n  width: 0;\n}\n\n.file-state {\n  color: #1769e0;\n  font-size: 11px;\n  line-height: 18px;\n  text-align: center;\n  white-space: nowrap;\n}\n\n.file-state.complete,\n.file-probe.available {\n  color: #18794e;\n}\n\n.file-state.submitted {\n  color: #5f6368;\n}\n\n.file-state.failed,\n.file-error,\n.copy-error {\n  color: #b3261e;\n}\n\n.file-actions {\n  display: grid;\n  gap: 6px;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  width: 180px;\n}\n\n.row-action,\n.probe {\n  background: #fff;\n  border: 1px solid #c9cdd4;\n  border-radius: 5px;\n  color: #34383f;\n  cursor: pointer;\n  font-size: 11px;\n  height: 30px;\n  min-width: 0;\n  padding: 0 8px;\n  white-space: nowrap;\n}\n\n.row-action:hover:not(:disabled),\n.probe:hover:not(:disabled) {\n  background: #f5f6f8;\n  border-color: #aeb4bd;\n}\n\n.download-one {\n  border-color: #a9bfe2;\n  color: #1769e0;\n}\n\n.row-action:disabled,\n.probe:disabled,\n.command:disabled,\n.notice-action:disabled {\n  color: #8a9099;\n  cursor: not-allowed;\n  opacity: 0.72;\n}\n\n.notice-passcode {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 6px;\n  max-width: 260px;\n}\n\n.notice-passcode-input {\n  background: #ffffff;\n  border: 1px solid #d9dce1;\n  border-radius: 4px;\n  color: #1f2329;\n  flex: 1 1 110px;\n  font-size: 12px;\n  min-width: 0;\n  padding: 3px 6px;\n}\n\n.notice-passcode-input:focus {\n  border-color: #1769e0;\n  outline: none;\n}\n\n.file-message {\n  font-size: 11px;\n  grid-column: 2 / -1;\n  line-height: 17px;\n  overflow-wrap: anywhere;\n}\n\n.file-probe {\n  color: #555d68;\n}\n\n.file-probe.failed {\n  color: #8a5a12;\n}\n\n.probe {\n  grid-column: 2;\n  justify-self: start;\n}\n\n.empty-state {\n  border-top: 1px solid #eef0f3;\n  color: #6b7280;\n  font-size: 12px;\n  line-height: 20px;\n  padding: 24px 0;\n  text-align: center;\n}\n\n.select-all-control {\n  align-items: center;\n  color: #34383f;\n  cursor: pointer;\n  display: inline-flex;\n  flex: 0 0 auto;\n  gap: 7px;\n  min-height: 34px;\n}\n\n.footer-actions {\n  display: flex;\n  gap: 8px;\n  justify-content: flex-end;\n  min-width: 0;\n}\n\n.export-control {\n  flex: 0 0 auto;\n  position: relative;\n}\n\n.export-toggle {\n  gap: 6px;\n}\n\n.export-chevron {\n  font-size: 12px;\n  line-height: 1;\n}\n\n.export-menu {\n  background: #fff;\n  border: 1px solid #c9cdd4;\n  border-radius: 6px;\n  bottom: calc(100% + 7px);\n  box-shadow: 0 8px 22px rgba(32, 33, 36, 0.2);\n  display: grid;\n  min-width: 224px;\n  padding: 5px;\n  position: absolute;\n  right: 0;\n  z-index: 2;\n}\n\n.export-menu button {\n  background: transparent;\n  border: 0;\n  border-radius: 4px;\n  color: #30343a;\n  cursor: pointer;\n  font-size: 12px;\n  line-height: 18px;\n  min-height: 34px;\n  padding: 7px 9px;\n  text-align: left;\n  white-space: nowrap;\n}\n\n.export-menu button:hover:not(:disabled),\n.export-menu button:focus-visible {\n  background: #f1f3f4;\n}\n\n.export-menu button:disabled {\n  color: #8a9099;\n  cursor: not-allowed;\n}\n\n.command {\n  align-items: center;\n  background: #fff;\n  border: 1px solid #c9cdd4;\n  border-radius: 6px;\n  color: #34383f;\n  cursor: pointer;\n  display: inline-flex;\n  height: 34px;\n  justify-content: center;\n  min-width: 72px;\n  padding: 0 12px;\n  white-space: nowrap;\n}\n\n.command:hover:not(:disabled) {\n  background: #f5f6f8;\n}\n\n.command.primary {\n  background: #1769e0;\n  border-color: #0e5ac9;\n  color: #fff;\n  min-width: 128px;\n}\n\n.command.primary:hover:not(:disabled) {\n  background: #0f5fcf;\n}\n\n.command.primary:disabled {\n  background: #d9dde5;\n  border-color: #c9cdd4;\n  color: #737982;\n}\n\n.command.danger {\n  border-color: #d5a09c;\n  color: #a52a23;\n}\n\n@media (max-width: 560px) {\n  .engine-toolbar {\n    align-items: flex-start;\n    flex-direction: column;\n    gap: 5px;\n  }\n\n  .engine-field,\n  .engine-select {\n    width: 100%;\n  }\n\n  .engine-field {\n    display: grid;\n    grid-template-columns: auto minmax(0, 1fr);\n  }\n\n  .settings-grid {\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  .settings-field.full-width {\n    grid-column: 1;\n  }\n\n  .settings-actions {\n    flex-wrap: wrap;\n  }\n\n  .file-row {\n    align-items: start;\n    grid-template-columns: 22px minmax(0, 1fr);\n  }\n\n  .file-select {\n    grid-column: 1;\n    grid-row: 1;\n    margin-top: 2px;\n  }\n\n  .file-info,\n  .file-state,\n  .file-actions,\n  .file-message,\n  .probe {\n    grid-column: 2;\n  }\n\n  .file-info {\n    grid-row: 1;\n  }\n\n  .file-state {\n    grid-row: 2;\n    justify-self: start;\n    text-align: left;\n  }\n\n  .file-actions {\n    grid-row: 3;\n    width: 100%;\n  }\n}\n\n@media (max-width: 480px) {\n  .launcher {\n    bottom: 14px;\n    min-width: 146px;\n    right: 14px;\n  }\n\n  .panel {\n    bottom: 66px;\n    max-height: calc(100vh - 90px);\n    right: 12px;\n    width: min(640px, calc(100vw - 24px));\n  }\n\n  .panel-body,\n  .panel-footer,\n  .panel-header {\n    padding-left: 12px;\n    padding-right: 12px;\n  }\n\n  .panel-footer {\n    align-items: flex-end;\n  }\n\n  .footer-actions {\n    flex-wrap: wrap;\n  }\n\n  .export-menu {\n    max-width: calc(100vw - 48px);\n  }\n\n  .command.primary {\n    min-width: 122px;\n  }\n}\n';
+  var styles_default = ':host {\n  all: initial;\n  color: #202124;\n  font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;\n  font-size: 14px;\n  letter-spacing: 0;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbutton,\ninput,\nselect {\n  font: inherit;\n  letter-spacing: 0;\n}\n\nbutton:focus-visible,\ninput:focus-visible,\nselect:focus-visible {\n  outline: 2px solid #111827;\n  outline-offset: 2px;\n}\n\n.launcher {\n  align-items: center;\n  background: #1769e0;\n  border: 1px solid #0e5ac9;\n  border-radius: 6px;\n  bottom: 24px;\n  box-shadow: 0 6px 18px rgba(32, 33, 36, 0.22);\n  color: #fff;\n  cursor: pointer;\n  display: flex;\n  gap: 8px;\n  height: 42px;\n  justify-content: center;\n  min-width: 154px;\n  padding: 0 16px;\n  position: fixed;\n  right: 24px;\n  z-index: 2147483646;\n}\n\n.launcher:hover {\n  background: #0f5fcf;\n}\n\n.launcher-icon {\n  font-size: 19px;\n  line-height: 1;\n}\n\n.panel {\n  background: #fff;\n  border: 1px solid #d9dde5;\n  border-radius: 8px;\n  bottom: 76px;\n  box-shadow: 0 12px 32px rgba(32, 33, 36, 0.2);\n  display: flex;\n  flex-direction: column;\n  max-height: min(680px, calc(100vh - 112px));\n  overflow: hidden;\n  position: fixed;\n  right: 24px;\n  width: min(640px, calc(100vw - 48px));\n  z-index: 2147483647;\n}\n\n.panel[hidden],\n.export-menu[hidden],\n.export-status[hidden],\n.command[hidden] {\n  display: none;\n}\n\n.panel-header,\n.panel-footer {\n  align-items: center;\n  display: flex;\n  flex: 0 0 auto;\n  justify-content: space-between;\n  padding: 12px 14px;\n}\n\n.panel-header {\n  border-bottom: 1px solid #e7e9ee;\n  cursor: grab;\n  touch-action: none;\n  user-select: none;\n}\n\n.panel-header:active {\n  cursor: grabbing;\n}\n\n.panel-footer {\n  border-top: 1px solid #e7e9ee;\n  gap: 12px;\n}\n\n.panel-title {\n  font-size: 15px;\n  font-weight: 650;\n  margin: 0;\n}\n\n.header-actions {\n  align-items: center;\n  display: flex;\n  gap: 2px;\n}\n\n.icon-button {\n  align-items: center;\n  background: transparent;\n  border: 0;\n  border-radius: 4px;\n  color: #5f6368;\n  cursor: pointer;\n  display: inline-flex;\n  font-size: 20px;\n  height: 30px;\n  justify-content: center;\n  padding: 0;\n  width: 30px;\n}\n\n.icon-button:hover {\n  background: #f1f3f4;\n  color: #202124;\n}\n\n.panel-body {\n  min-height: 0;\n  overflow: auto;\n  padding: 14px;\n}\n\n.engine-toolbar {\n  align-items: center;\n  border-bottom: 1px solid #e7e9ee;\n  display: flex;\n  gap: 12px;\n  justify-content: space-between;\n  margin: 0 0 12px;\n  min-height: 48px;\n  padding: 0 0 10px;\n}\n\n.native-diagnostic {\n  background: #f7f8fa;\n  border-left: 3px solid #1769e0;\n  color: #3f4752;\n  font-size: 12px;\n  line-height: 18px;\n  margin: 0 0 12px;\n  padding: 8px 10px;\n}\n\n.native-diagnostic[hidden] {\n  display: none;\n}\n\n.native-diagnostic-heading,\n.native-diagnostic-actions {\n  align-items: center;\n  display: flex;\n}\n\n.native-diagnostic-heading {\n  font-weight: 650;\n  gap: 10px;\n  justify-content: space-between;\n}\n\n.native-diagnostic-actions {\n  flex: 0 0 auto;\n  gap: 10px;\n}\n\n.native-diagnostic-status {\n  color: #59616d;\n  margin: 5px 0 0;\n  overflow-wrap: anywhere;\n}\n\n.engine-field {\n  align-items: center;\n  color: #555d68;\n  display: flex;\n  font-size: 12px;\n  gap: 8px;\n  min-width: 0;\n}\n\n.engine-select,\n.profile-select,\n.settings-field input {\n  background: #fff;\n  border: 1px solid #c9cdd4;\n  border-radius: 5px;\n  color: #202124;\n  height: 32px;\n  min-width: 0;\n  padding: 0 9px;\n}\n\n.engine-select {\n  width: 168px;\n}\n\n.engine-summary {\n  color: #6b7280;\n  font-size: 12px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.engine-settings {\n  background: #f7f8fa;\n  border-bottom: 1px solid #e1e4e9;\n  margin: -12px 0 12px;\n  padding: 12px 10px 10px;\n}\n\n.engine-settings[hidden] {\n  display: none;\n}\n\n.settings-heading {\n  align-items: center;\n  display: flex;\n  justify-content: space-between;\n  margin-bottom: 10px;\n}\n\n.settings-heading h3 {\n  font-size: 13px;\n  font-weight: 650;\n  margin: 0;\n}\n\n.text-button {\n  background: transparent;\n  border: 0;\n  color: #1769e0;\n  cursor: pointer;\n  font-size: 12px;\n  padding: 2px 0;\n}\n\n.settings-grid {\n  display: grid;\n  gap: 9px 10px;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  margin-top: 9px;\n}\n\n.settings-field {\n  color: #555d68;\n  display: grid;\n  font-size: 11px;\n  gap: 4px;\n  min-width: 0;\n}\n\n.settings-field.full-width {\n  grid-column: 1 / -1;\n}\n\n.profile-select,\n.settings-field input {\n  width: 100%;\n}\n\n.default-control {\n  align-items: center;\n  color: #34383f;\n  display: inline-flex;\n  font-size: 12px;\n  gap: 7px;\n  margin-top: 10px;\n}\n\n.default-control input {\n  accent-color: #1769e0;\n  height: 16px;\n  margin: 0;\n  width: 16px;\n}\n\n.settings-actions {\n  display: flex;\n  gap: 8px;\n  justify-content: flex-end;\n  margin-top: 10px;\n}\n\n.profile-status {\n  color: #6b7280;\n  font-size: 11px;\n  line-height: 18px;\n  margin: 6px 0 0;\n  min-height: 18px;\n}\n\n.profile-status[data-status="success"] {\n  color: #18794e;\n}\n\n.profile-status[data-status="error"] {\n  color: #b3261e;\n}\n\n.status-line {\n  color: #34383f;\n  font-size: 13px;\n  line-height: 20px;\n  margin: 0 0 10px;\n}\n\n.progress-track {\n  background: #e7e9ee;\n  border-radius: 3px;\n  height: 6px;\n  overflow: hidden;\n  width: 100%;\n}\n\n.progress-value {\n  background: #1769e0;\n  height: 100%;\n  transition: width 160ms ease;\n  width: 0;\n}\n\n.metrics {\n  display: grid;\n  gap: 8px;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  margin: 12px 0;\n}\n\n.metric {\n  min-width: 0;\n}\n\n.metric-value,\n.metric-label {\n  display: block;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.metric-value {\n  color: #202124;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 22px;\n}\n\n.metric-label {\n  color: #6b7280;\n  font-size: 11px;\n  line-height: 16px;\n}\n\n.export-status {\n  background: #eef5ff;\n  border-left: 3px solid #1769e0;\n  color: #344054;\n  font-size: 12px;\n  line-height: 18px;\n  margin: 0 0 10px;\n  overflow-wrap: anywhere;\n  padding: 7px 9px;\n}\n\n.export-status[data-status="success"] {\n  background: #edf8f2;\n  border-color: #18794e;\n  color: #12613e;\n}\n\n.export-status[data-status="warning"] {\n  background: #fff7e8;\n  border-color: #b7791f;\n  color: #7a4d0b;\n}\n\n.export-status[data-status="error"] {\n  background: #fff1f0;\n  border-color: #b3261e;\n  color: #8b1e18;\n}\n\n.notice {\n  align-items: flex-start;\n  background: #fff7e6;\n  border-left: 3px solid #d97706;\n  color: #714b12;\n  display: flex;\n  font-size: 12px;\n  gap: 8px;\n  justify-content: space-between;\n  line-height: 18px;\n  margin: 10px 0;\n  padding: 8px 10px;\n}\n\n.notice.error {\n  background: #fff1f0;\n  border-left-color: #c9362b;\n  color: #8b1e18;\n}\n\n.notice-content {\n  display: grid;\n  gap: 2px;\n  min-width: 0;\n}\n\n.notice-title {\n  font-weight: 650;\n}\n\n.notice-message {\n  overflow-wrap: anywhere;\n}\n\n.notice-action {\n  background: transparent;\n  border: 0;\n  color: #1769e0;\n  cursor: pointer;\n  flex: 0 0 auto;\n  font-size: 12px;\n  line-height: 18px;\n  padding: 0;\n}\n\n.file-list {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.file-row {\n  align-items: center;\n  border-top: 1px solid #eef0f3;\n  display: grid;\n  gap: 6px 10px;\n  grid-template-columns: 22px minmax(0, 1fr) 58px 180px;\n  padding: 10px 0;\n}\n\n.file-select,\n.select-all {\n  accent-color: #1769e0;\n  height: 16px;\n  margin: 0;\n  width: 16px;\n}\n\n.file-info {\n  min-width: 0;\n}\n\n.file-name,\n.file-meta {\n  display: block;\n}\n\n.file-name {\n  color: #30343a;\n  font-size: 12px;\n  line-height: 18px;\n  overflow-wrap: anywhere;\n}\n\n.file-meta {\n  color: #737982;\n  font-size: 11px;\n  line-height: 16px;\n  margin-top: 1px;\n}\n\n.file-progress {\n  background: #e7e9ee;\n  border-radius: 3px;\n  height: 5px;\n  margin-top: 5px;\n  overflow: hidden;\n}\n\n.file-progress-value {\n  background: #1769e0;\n  height: 100%;\n  transition: width 160ms ease;\n  width: 0;\n}\n\n.file-state {\n  color: #1769e0;\n  font-size: 11px;\n  line-height: 18px;\n  text-align: center;\n  white-space: nowrap;\n}\n\n.file-state.complete,\n.file-probe.available {\n  color: #18794e;\n}\n\n.file-state.submitted {\n  color: #5f6368;\n}\n\n.file-state.failed,\n.file-error,\n.copy-error {\n  color: #b3261e;\n}\n\n.file-actions {\n  display: grid;\n  gap: 6px;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  width: 180px;\n}\n\n.row-action,\n.probe {\n  background: #fff;\n  border: 1px solid #c9cdd4;\n  border-radius: 5px;\n  color: #34383f;\n  cursor: pointer;\n  font-size: 11px;\n  height: 30px;\n  min-width: 0;\n  padding: 0 8px;\n  white-space: nowrap;\n}\n\n.row-action:hover:not(:disabled),\n.probe:hover:not(:disabled) {\n  background: #f5f6f8;\n  border-color: #aeb4bd;\n}\n\n.download-one {\n  border-color: #a9bfe2;\n  color: #1769e0;\n}\n\n.row-action:disabled,\n.probe:disabled,\n.command:disabled,\n.notice-action:disabled {\n  color: #8a9099;\n  cursor: not-allowed;\n  opacity: 0.72;\n}\n\n.checkbox-field {\n  align-items: center;\n  display: flex;\n  gap: 6px;\n}\n\n.notice-passcode {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 6px;\n  max-width: 260px;\n}\n\n.notice-passcode-input {\n  background: #ffffff;\n  border: 1px solid #d9dce1;\n  border-radius: 4px;\n  color: #1f2329;\n  flex: 1 1 110px;\n  font-size: 12px;\n  min-width: 0;\n  padding: 3px 6px;\n}\n\n.notice-passcode-input:focus {\n  border-color: #1769e0;\n  outline: none;\n}\n\n.file-message {\n  font-size: 11px;\n  grid-column: 2 / -1;\n  line-height: 17px;\n  overflow-wrap: anywhere;\n}\n\n.file-probe {\n  color: #555d68;\n}\n\n.file-probe.failed {\n  color: #8a5a12;\n}\n\n.probe {\n  grid-column: 2;\n  justify-self: start;\n}\n\n.empty-state {\n  border-top: 1px solid #eef0f3;\n  color: #6b7280;\n  font-size: 12px;\n  line-height: 20px;\n  padding: 24px 0;\n  text-align: center;\n}\n\n.select-all-control {\n  align-items: center;\n  color: #34383f;\n  cursor: pointer;\n  display: inline-flex;\n  flex: 0 0 auto;\n  gap: 7px;\n  min-height: 34px;\n}\n\n.footer-actions {\n  display: flex;\n  gap: 8px;\n  justify-content: flex-end;\n  min-width: 0;\n}\n\n.export-control {\n  flex: 0 0 auto;\n  position: relative;\n}\n\n.export-toggle {\n  gap: 6px;\n}\n\n.export-chevron {\n  font-size: 12px;\n  line-height: 1;\n}\n\n.export-menu {\n  background: #fff;\n  border: 1px solid #c9cdd4;\n  border-radius: 6px;\n  bottom: calc(100% + 7px);\n  box-shadow: 0 8px 22px rgba(32, 33, 36, 0.2);\n  display: grid;\n  min-width: 224px;\n  padding: 5px;\n  position: absolute;\n  right: 0;\n  z-index: 2;\n}\n\n.export-menu button {\n  background: transparent;\n  border: 0;\n  border-radius: 4px;\n  color: #30343a;\n  cursor: pointer;\n  font-size: 12px;\n  line-height: 18px;\n  min-height: 34px;\n  padding: 7px 9px;\n  text-align: left;\n  white-space: nowrap;\n}\n\n.export-menu button:hover:not(:disabled),\n.export-menu button:focus-visible {\n  background: #f1f3f4;\n}\n\n.export-menu button:disabled {\n  color: #8a9099;\n  cursor: not-allowed;\n}\n\n.command {\n  align-items: center;\n  background: #fff;\n  border: 1px solid #c9cdd4;\n  border-radius: 6px;\n  color: #34383f;\n  cursor: pointer;\n  display: inline-flex;\n  height: 34px;\n  justify-content: center;\n  min-width: 72px;\n  padding: 0 12px;\n  white-space: nowrap;\n}\n\n.command:hover:not(:disabled) {\n  background: #f5f6f8;\n}\n\n.command.primary {\n  background: #1769e0;\n  border-color: #0e5ac9;\n  color: #fff;\n  min-width: 128px;\n}\n\n.command.primary:hover:not(:disabled) {\n  background: #0f5fcf;\n}\n\n.command.primary:disabled {\n  background: #d9dde5;\n  border-color: #c9cdd4;\n  color: #737982;\n}\n\n.command.danger {\n  border-color: #d5a09c;\n  color: #a52a23;\n}\n\n@media (max-width: 560px) {\n  .engine-toolbar {\n    align-items: flex-start;\n    flex-direction: column;\n    gap: 5px;\n  }\n\n  .engine-field,\n  .engine-select {\n    width: 100%;\n  }\n\n  .engine-field {\n    display: grid;\n    grid-template-columns: auto minmax(0, 1fr);\n  }\n\n  .settings-grid {\n    grid-template-columns: minmax(0, 1fr);\n  }\n\n  .settings-field.full-width {\n    grid-column: 1;\n  }\n\n  .settings-actions {\n    flex-wrap: wrap;\n  }\n\n  .file-row {\n    align-items: start;\n    grid-template-columns: 22px minmax(0, 1fr);\n  }\n\n  .file-select {\n    grid-column: 1;\n    grid-row: 1;\n    margin-top: 2px;\n  }\n\n  .file-info,\n  .file-state,\n  .file-actions,\n  .file-message,\n  .probe {\n    grid-column: 2;\n  }\n\n  .file-info {\n    grid-row: 1;\n  }\n\n  .file-state {\n    grid-row: 2;\n    justify-self: start;\n    text-align: left;\n  }\n\n  .file-actions {\n    grid-row: 3;\n    width: 100%;\n  }\n}\n\n@media (max-width: 480px) {\n  .launcher {\n    bottom: 14px;\n    min-width: 146px;\n    right: 14px;\n  }\n\n  .panel {\n    bottom: 66px;\n    max-height: calc(100vh - 90px);\n    right: 12px;\n    width: min(640px, calc(100vw - 24px));\n  }\n\n  .panel-body,\n  .panel-footer,\n  .panel-header {\n    padding-left: 12px;\n    padding-right: 12px;\n  }\n\n  .panel-footer {\n    align-items: flex-end;\n  }\n\n  .footer-actions {\n    flex-wrap: wrap;\n  }\n\n  .export-menu {\n    max-width: calc(100vw - 48px);\n  }\n\n  .command.primary {\n    min-width: 122px;\n  }\n}\n';
 
   // src/content/bridge-client.js
   var REQUEST_EVENT = "quark-direct:request";
@@ -1012,6 +1012,66 @@
         path: String(entry?.path || "")
       };
     }
+    async function transferShareFiles({ fsIds = [], signal } = {}) {
+      const context = shareContext();
+      const ids = (Array.isArray(fsIds) ? fsIds : []).filter((id) => id !== void 0 && id !== null && id !== "").map(String);
+      if (ids.length === 0) {
+        throw new BaiduApiError("缺少要转存的文件标识", {
+          code: "BAIDU_TRANSFER_EMPTY",
+          category: "user",
+          retryable: false
+        });
+      }
+      const body = new URLSearchParams();
+      body.set("shareid", context.shareId);
+      body.set("from", context.shareUk);
+      body.set("bdstoken", context.bdstoken);
+      body.set("fs_id", JSON.stringify(ids.map(Number)));
+      body.set("item_num", String(ids.length));
+      if (context.sekey) body.set("randsk", context.sekey);
+      let result;
+      try {
+        result = await requestJson(fetchImpl, createUrl("/share/transfer", { logid: context.logid }), {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+          body: body.toString(),
+          credentials: "include",
+          signal
+        });
+      } catch (error) {
+        throw addSigningDiagnostic(error, "转存", context);
+      }
+      return { errno: Number(result?.errno || 0), transferred: ids.length };
+    }
+    async function renameFile({ path, newname, signal } = {}) {
+      const context = shareContext();
+      const filePath = String(path || "");
+      const newName = String(newname || "");
+      if (!filePath || !newName) {
+        throw new BaiduApiError("缺少重命名参数", {
+          code: "BAIDU_RENAME_PARAMS_MISSING",
+          category: "user",
+          retryable: false
+        });
+      }
+      const body = new URLSearchParams();
+      body.set("async", "0");
+      body.set("filelist", JSON.stringify([{ path: filePath, newname: newName }]));
+      body.set("bdstoken", context.bdstoken);
+      let result;
+      try {
+        result = await requestJson(fetchImpl, createUrl("/api/filemanager", { opera: "rename", logid: context.logid }), {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+          body: body.toString(),
+          credentials: "include",
+          signal
+        });
+      } catch (error) {
+        throw addSigningDiagnostic(error, "重命名", context);
+      }
+      return { errno: Number(result?.errno || 0) };
+    }
     return {
       ensureVerified,
       fetchPage,
@@ -1019,7 +1079,9 @@
       scanShare,
       shareCode,
       searchPersonalFiles,
-      resolvePersonalFile
+      resolvePersonalFile,
+      transferShareFiles,
+      renameFile
     };
   }
 
@@ -1047,9 +1109,84 @@
       cause: error
     });
   }
+  var TXT_ACCELERATE_MAX_SIZE = 300 * 1024 * 1024;
   function createBaiduProvider({ fetchImpl, pageData, shareUrl, url, client: injectedClient } = {}) {
     const client = injectedClient || createBaiduClient({ fetchImpl, pageData, shareUrl: shareUrl || url });
     let cancelled = false;
+    let txtAccelerate = false;
+    let accessToken = "";
+    function canTxtAccelerate(item) {
+      if (item?.type === "folder" || item?.isDirectory) return false;
+      const size = Number(item?.size || 0);
+      return size > 0 && size <= TXT_ACCELERATE_MAX_SIZE;
+    }
+    async function prepareTxt(item, { signal } = {}) {
+      const token = accessToken;
+      if (!token) {
+        throw toDownloadError({
+          code: "BAIDU_PERSONAL_TOKEN_REQUIRED",
+          message: "txt 改名加速需要先授权百度网盘访问令牌",
+          category: "auth",
+          retryable: true
+        });
+      }
+      const fileId = item?.rawId || item?.id;
+      const name = String(item?.name || "");
+      if (!fileId || !name) {
+        throw toDownloadError({
+          code: "BAIDU_TXT_PARAMS_MISSING",
+          message: "缺少文件信息，无法执行 txt 改名加速",
+          category: "user",
+          retryable: false
+        });
+      }
+      await client.transferShareFiles({ fsIds: [fileId], signal });
+      const search = await client.searchPersonalFiles({
+        name,
+        size: item.size,
+        accessToken: token,
+        signal
+      });
+      if (!search?.found || !search?.fsid || !search?.path) {
+        throw toDownloadError({
+          code: "BAIDU_TXT_SAVED_NOT_FOUND",
+          message: "转存后未在个人网盘找到该文件，请重试",
+          category: "network",
+          retryable: true
+        });
+      }
+      await client.renameFile({ path: search.path, newname: `${name}.txt`, signal });
+      const resolved = await client.resolvePersonalFile({
+        fsid: search.fsid,
+        accessToken: token,
+        signal
+      });
+      if (!resolved?.downloadUrl) {
+        throw toDownloadError({
+          code: "BAIDU_TXT_SIGN_EMPTY",
+          message: "未获取到改名文件的下载直链",
+          category: "network",
+          retryable: true
+        });
+      }
+      return {
+        downloadUrl: resolved.downloadUrl,
+        restore: { path: search.path, newname: name }
+      };
+    }
+    async function restoreTxt(payload = {}) {
+      if (!payload?.path || !payload?.newname) return { restored: false };
+      await client.renameFile({ path: payload.path, newname: payload.newname });
+      return { restored: true };
+    }
+    async function finalizeTask(task = {}) {
+      const restore = task?.signedUrl?.restore;
+      if (!restore) return;
+      try {
+        await restoreTxt(restore);
+      } catch {
+      }
+    }
     async function scan(options = {}) {
       if (cancelled) throw toDownloadError({ code: "CANCELLED", message: "操作已取消", category: "user", retryable: false });
       try {
@@ -1070,6 +1207,23 @@
     async function signOne(item, { signal } = {}) {
       if (cancelled || signal?.aborted) {
         throw toDownloadError({ code: "CANCELLED", message: "操作已取消", category: "user", retryable: false });
+      }
+      if (txtAccelerate && canTxtAccelerate(item) && typeof client.transferShareFiles === "function") {
+        try {
+          const prepared = await prepareTxt(item, { signal });
+          return {
+            url: prepared.downloadUrl,
+            expiresAt: 0,
+            headers: { Referer: "https://pan.baidu.com/" },
+            source: "txt-accelerated",
+            restore: prepared.restore
+          };
+        } catch (error) {
+          if (error?.name === "AbortError") {
+            throw toDownloadError({ code: "CANCELLED", message: "操作已取消", category: "user", retryable: false });
+          }
+          throw toDownloadError(error);
+        }
       }
       const personal = item?.metadata?.personalDisk;
       if (personal?.downloadUrl) {
@@ -1154,8 +1308,22 @@
       searchPersonalFiles,
       resolvePersonalFile,
       resolvePersonalDisk,
+      finalizeTask,
       cancel() {
         cancelled = true;
+      },
+      _baidu: {
+        setTxtAccelerate(value) {
+          txtAccelerate = Boolean(value);
+        },
+        setAccessToken(token) {
+          accessToken = String(token || "");
+        },
+        prepareTxt,
+        restoreTxt,
+        get enabled() {
+          return txtAccelerate;
+        }
       }
     };
   }
@@ -1629,7 +1797,81 @@
       );
       return results.filter((r) => r.ok);
     }
-    return { ensureToken, fetchPage, probePcLink, probeEndpoint, resolveAllEndpoints, pwdId, resolveFile, scanShare };
+    async function saveShareFiles({ fileIds = [], toPdirFid = "0", signal } = {}) {
+      const token = await ensureToken();
+      const ids = (Array.isArray(fileIds) ? fileIds : []).filter((id) => id !== void 0 && id !== null && id !== "").map(String);
+      if (ids.length === 0) {
+        throw new QuarkApiError("缺少要转存的文件标识");
+      }
+      const response = await requestJson2(fetchImpl, {
+        url: `${API_BASE}/share/sharepage/save?pr=ucpro&fr=pc`,
+        init: {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json;charset=UTF-8" },
+          body: JSON.stringify({
+            fid_list: ids,
+            fid_token_list: [],
+            to_pdir_fid: String(toPdirFid || "0"),
+            pwd_id: pwdId,
+            stoken: token,
+            pdir_fid: "0",
+            pdir_save_all: false,
+            exclude_fids: [],
+            scene: "link"
+          }),
+          signal
+        }
+      });
+      return { taskId: String(response?.data?.task_id || "") };
+    }
+    async function listPersonalFiles({ pdirFid = "0", pageSize = 100, signal } = {}) {
+      const url = new URL(`${API_BASE}/file/list`);
+      const params = {
+        pr: "ucpro",
+        fr: "pc",
+        pdir_fid: String(pdirFid || "0"),
+        _size: String(pageSize),
+        _fetch_share: "0",
+        _fetch_total: "1"
+      };
+      Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+      const response = await requestJson2(fetchImpl, { url: url.toString(), init: { method: "GET", credentials: "include", signal } });
+      return {
+        items: Array.isArray(response?.data?.list) ? response.data.list : [],
+        total: Number(response?.metadata?._total || 0)
+      };
+    }
+    async function resolvePersonalDownload({ fid, signal } = {}) {
+      const fileId = String(fid || "").trim();
+      if (!fileId) {
+        throw new QuarkApiError("缺少个人网盘文件标识");
+      }
+      const response = await requestJson2(fetchImpl, {
+        url: `${PC_API_BASE}/file/download?entry=ft&fr=pc&pr=ucpro&sys=win32&ve=2.5.56`,
+        init: {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json;charset=UTF-8",
+            "User-Agent": PC_USER_AGENT
+          },
+          body: JSON.stringify({ fids: [fileId] }),
+          signal
+        }
+      });
+      const raw = Array.isArray(response?.data) ? response.data[0] : null;
+      if (!raw) {
+        throw new QuarkApiError("夸克未返回个人网盘下载地址");
+      }
+      return {
+        fid: String(raw.fid || fileId),
+        name: String(raw.file_name || ""),
+        size: Number(raw.size || 0),
+        downloadUrl: normalizeDownloadUrl(raw.download_url)
+      };
+    }
+    return { ensureToken, fetchPage, probePcLink, probeEndpoint, resolveAllEndpoints, pwdId, resolveFile, scanShare, saveShareFiles, listPersonalFiles, resolvePersonalDownload };
   }
 
   // src/providers/quark-provider.js
@@ -1739,7 +1981,31 @@
   function createQuarkProvider({ fetchImpl, shareUrl, client: injectedClient } = {}) {
     const client = injectedClient || createQuarkClient({ fetchImpl, shareUrl });
     let cancelled = false;
+    let saveThenDownload = false;
     const endpointCache = createEndpointCache();
+    async function saveThenDownloadFlow(item, { signal } = {}) {
+      const fileId = item?.rawId || item?.id;
+      const name = String(item?.name || "");
+      if (!fileId || !name) {
+        throw createDownloadError("QUARK_SAVE_PARAMS_MISSING", "缺少文件信息，无法执行转存后下载", {
+          category: "user",
+          retryable: false
+        });
+      }
+      await client.saveShareFiles({ fileIds: [fileId], signal });
+      const list = await client.listPersonalFiles({ pdirFid: "0", signal });
+      const saved = (list.items || []).find(
+        (entry) => !Number(entry?.dir || 0) && String(entry?.file_name || "") === name
+      );
+      if (!saved) {
+        throw createDownloadError("QUARK_SAVE_NOT_FOUND", "转存后未在个人网盘根目录找到该文件，请重试", {
+          category: "network",
+          retryable: true
+        });
+      }
+      const resolved = await client.resolvePersonalDownload({ fid: saved.fid, signal });
+      return createSignedUrl({ url: resolved.downloadUrl, source: "saved" });
+    }
     function matches(url) {
       try {
         const u = new URL(url);
@@ -1786,6 +2052,19 @@
           category: "user",
           retryable: false
         });
+      }
+      if (saveThenDownload && typeof client.saveShareFiles === "function") {
+        try {
+          return await saveThenDownloadFlow(item, { signal });
+        } catch (error) {
+          if (error?.name === "AbortError") {
+            throw createDownloadError("CANCELLED", "操作已取消", {
+              category: "user",
+              retryable: false
+            });
+          }
+          throw quarkErrorToDownloadError(error);
+        }
       }
       const quarkFile = {
         fid: item.rawId || item.id,
@@ -1907,7 +2186,16 @@
       signUrl,
       cancel,
       // Quark-specific extras — prefixed so generic code can ignore them.
-      _quark: { probePcLink, pwdId: client.pwdId }
+      _quark: {
+        probePcLink,
+        pwdId: client.pwdId,
+        setSaveThenDownload(value) {
+          saveThenDownload = Boolean(value);
+        },
+        get saveEnabled() {
+          return saveThenDownload;
+        }
+      }
     };
   }
   createQuarkProvider.id = PROVIDER_ID2;
@@ -2030,6 +2318,21 @@
       },
       probeDownloadSpeed(payload) {
         return bridgeCall(bridge, "probeDownloadSpeed", payload);
+      },
+      transferShareFiles(payload) {
+        return bridgeCall(bridge, "transferShareFiles", payload);
+      },
+      renameFile(payload) {
+        return bridgeCall(bridge, "renameFile", payload);
+      },
+      saveShareFiles(payload) {
+        return bridgeCall(bridge, "saveShareFiles", payload);
+      },
+      listPersonalFiles(payload) {
+        return bridgeCall(bridge, "listPersonalFiles", payload);
+      },
+      resolvePersonalDownload(payload) {
+        return bridgeCall(bridge, "resolvePersonalDownload", payload);
       }
     };
   }
@@ -4476,6 +4779,8 @@
                 { category: "network", retryable: true }
               ));
             });
+            Promise.resolve(provider?.finalizeTask?.(tasks.get(taskId))).catch(() => {
+            });
           },
           onError: (error) => {
             updateTask(taskId, (t) => setTaskError(t, error));
@@ -5697,6 +6002,20 @@
           </div>
           <p class="profile-status enhanced-status" aria-live="polite"></p>
         </section>
+        <section class="accelerate-settings" aria-label="非会员加速设置">
+          <div class="settings-heading">
+            <h3>非会员加速</h3>
+          </div>
+          <label class="settings-field checkbox-field baidu-txt-field" hidden>
+            <input class="baidu-txt-toggle" type="checkbox">
+            <span>百度 txt 改名加速（&lt;300MB 文件）</span>
+          </label>
+          <label class="settings-field checkbox-field quark-save-field" hidden>
+            <input class="quark-save-toggle" type="checkbox">
+            <span>夸克 转存到个人盘后下载（实验）</span>
+          </label>
+          <p class="profile-status accelerate-status" aria-live="polite"></p>
+        </section>
         <p class="status-line"></p>
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
           <div class="progress-value"></div>
@@ -5778,6 +6097,11 @@
     const enhancedDirNameInput = shadow.querySelector(".enhanced-dir-name");
     const enhancedDirPickButton = shadow.querySelector(".enhanced-dir-pick");
     const enhancedStatus = shadow.querySelector(".enhanced-status");
+    const accelerateStatus = shadow.querySelector(".accelerate-status");
+    const baiduTxtField = shadow.querySelector(".baidu-txt-field");
+    const baiduTxtToggle = shadow.querySelector(".baidu-txt-toggle");
+    const quarkSaveField = shadow.querySelector(".quark-save-field");
+    const quarkSaveToggle = shadow.querySelector(".quark-save-toggle");
     const profileSelect = shadow.querySelector(".profile-select");
     const profileNewButton = shadow.querySelector(".profile-new");
     const profileSaveButton = shadow.querySelector(".profile-save");
@@ -5828,6 +6152,22 @@
     let exportMenuOpen = false;
     let exportNotice = { message: "", status: "" };
     const isBaiduProvider = providerRuntime.provider.id === "baidu";
+    baiduTxtField.hidden = !isBaiduProvider;
+    quarkSaveField.hidden = isBaiduProvider;
+    if (isBaiduProvider) {
+      chrome.storage.local.get("baidu_access_token").then((stored) => {
+        providerRuntime.provider._baidu?.setAccessToken?.(String(stored?.baidu_access_token || ""));
+      }).catch(() => {
+      });
+    }
+    baiduTxtToggle.addEventListener("change", () => {
+      providerRuntime.provider._baidu?.setTxtAccelerate?.(baiduTxtToggle.checked);
+      accelerateStatus.textContent = baiduTxtToggle.checked ? "已开启：小于 300MB 的文件将转存、改名 .txt 后下载，完成后自动改回。" : "";
+    });
+    quarkSaveToggle.addEventListener("change", () => {
+      providerRuntime.provider._quark?.setSaveThenDownload?.(quarkSaveToggle.checked);
+      accelerateStatus.textContent = quarkSaveToggle.checked ? "已开启（实验）：文件将先转存到个人网盘再下载，转存的文件保留在个人网盘。" : "";
+    });
     let baiduDirectoryDirty = false;
     let baiduDirectoryRefreshPending = false;
     let enhancedDirectoryHandle = null;

@@ -375,3 +375,61 @@ test("sends the passcode on the token request and scans successfully", async () 
   assert.equal(result.files.length, 0);
   assert.equal(JSON.parse(calls[0].init.body).passcode, "1234");
 });
+
+
+test("saves share files to the personal disk with pwd and stoken", async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url: String(url), init });
+    if (String(url).includes("/token?")) {
+      return jsonResponse({ code: 0, data: { stoken: "live-token" } });
+    }
+    if (String(url).includes("/sharepage/save")) {
+      return jsonResponse({ code: 0, data: { task_id: "task-1" } });
+    }
+    throw new Error(`unexpected URL: ${url}`);
+  };
+  const client = createQuarkClient({ fetchImpl, shareUrl: "https://pan.quark.cn/s/dfab107b0f9c" });
+
+  const result = await client.saveShareFiles({ fileIds: ["f1", "f2"] });
+
+  assert.equal(result.taskId, "task-1");
+  const saveCall = calls.find((c) => c.url.includes("/sharepage/save"));
+  const body = JSON.parse(saveCall.init.body);
+  assert.deepEqual(body.fid_list, ["f1", "f2"]);
+  assert.equal(body.pwd_id, "dfab107b0f9c");
+  assert.equal(body.stoken, "live-token");
+  assert.equal(body.scene, "link");
+  assert.equal(body.to_pdir_fid, "0");
+});
+
+test("lists personal-disk files and resolves a personal download link", async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url: String(url), init });
+    if (String(url).includes("/token?")) {
+      return jsonResponse({ code: 0, data: { stoken: "live-token" } });
+    }
+    if (String(url).includes("/file/list")) {
+      return jsonResponse({
+        code: 0,
+        data: { list: [{ fid: "saved-1", file_name: "movie.mp4", size: 100, dir: false }] },
+        metadata: { _total: 1 }
+      });
+    }
+    if (String(url).includes("/file/download")) {
+      return jsonResponse({
+        code: 0,
+        data: [{ fid: "saved-1", file_name: "movie.mp4", size: 100, download_url: "https://download.quark.cn/saved" }]
+      });
+    }
+    throw new Error(`unexpected URL: ${url}`);
+  };
+  const client = createQuarkClient({ fetchImpl, shareUrl: "https://pan.quark.cn/s/dfab107b0f9c" });
+
+  const list = await client.listPersonalFiles({ pdirFid: "0" });
+  assert.equal(list.items[0].fid, "saved-1");
+  const resolved = await client.resolvePersonalDownload({ fid: "saved-1" });
+  assert.equal(resolved.downloadUrl, "https://download.quark.cn/saved");
+  assert.equal(resolved.name, "movie.mp4");
+});

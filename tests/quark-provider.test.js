@@ -360,3 +360,48 @@ test("re-probes after the cached endpoint stops signing", async () => {
     "resolveAllEndpoints"
   ]);
 });
+
+
+test("save-then-download transfers to the personal disk and signs via saved file", async () => {
+  const calls = [];
+  const client = {
+    async saveShareFiles(payload) {
+      calls.push({ op: "saveShareFiles", payload });
+      return { taskId: "task-1" };
+    },
+    async listPersonalFiles(payload) {
+      calls.push({ op: "listPersonalFiles", payload });
+      return { items: [{ fid: "saved-1", file_name: "movie.mp4", size: 100, dir: false }] };
+    },
+    async resolvePersonalDownload(payload) {
+      calls.push({ op: "resolvePersonalDownload", payload });
+      return { fid: "saved-1", name: "movie.mp4", downloadUrl: "https://download.quark.cn/saved" };
+    }
+  };
+  const provider = createQuarkProvider({ client });
+  provider._quark.setSaveThenDownload(true);
+
+  const results = await provider.signUrl([{
+    id: "share-1", rawId: "share-1", name: "movie.mp4", size: 1024 * 1024
+  }], { concurrency: 1 });
+  const signed = results.get("share-1");
+
+  assert.equal(signed.source, "saved");
+  assert.equal(signed.url, "https://download.quark.cn/saved");
+  assert.deepEqual(calls.map((c) => c.op), ["saveShareFiles", "listPersonalFiles", "resolvePersonalDownload"]);
+  assert.deepEqual(calls[0].payload.fileIds, ["share-1"]);
+});
+
+test("save-then-download is off by default", async () => {
+  const calls = [];
+  const client = {
+    async resolveFile(file) {
+      calls.push({ op: "resolveFile", file });
+      return { fid: file.fid, file_name: file.name, size: file.size, downloadUrl: "https://download.quark.cn/normal" };
+    }
+  };
+  const provider = createQuarkProvider({ client });
+  const results = await provider.signUrl([{ id: "f1", rawId: "f1", name: "a.mp4", size: 1024 * 1024 }], { concurrency: 1 });
+  assert.equal(results.get("f1").source, "web");
+  assert.deepEqual(calls.map((c) => c.op), ["resolveFile"]);
+});

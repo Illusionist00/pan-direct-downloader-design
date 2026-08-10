@@ -111,6 +111,21 @@ export function createBridgeProviderClient({
     },
     probeDownloadSpeed(payload) {
       return bridgeCall(bridge, "probeDownloadSpeed", payload);
+    },
+    transferShareFiles(payload) {
+      return bridgeCall(bridge, "transferShareFiles", payload);
+    },
+    renameFile(payload) {
+      return bridgeCall(bridge, "renameFile", payload);
+    },
+    saveShareFiles(payload) {
+      return bridgeCall(bridge, "saveShareFiles", payload);
+    },
+    listPersonalFiles(payload) {
+      return bridgeCall(bridge, "listPersonalFiles", payload);
+    },
+    resolvePersonalDownload(payload) {
+      return bridgeCall(bridge, "resolvePersonalDownload", payload);
     }
   };
 }

@@ -286,6 +286,8 @@ if (typeof window !== "undefined") {
     target: window,
     client,
     extraOperations: {
+      transferShareFiles: (payload) => client.transferShareFiles(payload || {}),
+      renameFile: (payload) => client.renameFile(payload || {}),
       getBaiduNativeDownloadDiagnostics: () => nativeDownloadDiagnostics.get(),
       resetBaiduNativeDownloadDiagnostics: () => {
         nativeDownloadDiagnostics.reset();

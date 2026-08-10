@@ -257,3 +257,30 @@ test("getTask returns null for unknown id", () => {
   const tc = createTaskCenter({});
   assert.equal(tc.getTask("nonexistent"), null);
 });
+
+
+test("calls provider.finalizeTask after a task completes", async () => {
+  const finalized = [];
+  const provider = {
+    id: "test",
+    async signUrl() {
+      return new Map([["t1", { url: "https://example.com/file", expiresAt: 0, headers: null, source: "web" }]]);
+    },
+    async finalizeTask(task) {
+      finalized.push(task);
+    }
+  };
+  const engine = {
+    async start(task, callbacks) {
+      callbacks.onProgress?.(task.item.size, 1000);
+      callbacks.onComplete?.();
+      return { ok: true };
+    }
+  };
+  const taskCenter = createTaskCenter({ provider, engine });
+  await taskCenter.signAndDownload([{ id: "t1", name: "a.bin", type: "file", size: 10, path: "a.bin" }]);
+
+  assert.equal(finalized.length, 1);
+  assert.equal(finalized[0].status, "completed");
+  assert.equal(finalized[0].signedUrl.url, "https://example.com/file");
+});

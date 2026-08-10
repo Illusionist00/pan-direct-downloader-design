@@ -200,6 +200,8 @@ export function createTaskCenter({ provider, engine, defaultEngine = "browser-na
               { category: "network", retryable: true }
             ));
           });
+          // Best-effort post-download work (e.g. restoring a renamed cloud file).
+          Promise.resolve(provider?.finalizeTask?.(tasks.get(taskId))).catch(() => {});
         },
         onError: (error) => {
           updateTask(taskId, (t) => setTaskError(t, error));

@@ -569,6 +569,12 @@ select:focus-visible {
   opacity: 0.72;
 }
 
+.checkbox-field {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
 .notice-passcode {
   display: flex;
   flex-wrap: wrap;

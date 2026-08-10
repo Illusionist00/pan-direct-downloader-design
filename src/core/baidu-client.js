@@ -643,6 +643,64 @@ export function createBaiduClient({ fetchImpl = fetch, pageData, passcode: provi
     };
   }
 
+  async function transferShareFiles({ fsIds = [], signal } = {}) {
+    const context = shareContext();
+    const ids = (Array.isArray(fsIds) ? fsIds : []).filter((id) => id !== undefined && id !== null && id !== "").map(String);
+    if (ids.length === 0) {
+      throw new BaiduApiError("缺少要转存的文件标识", {
+        code: "BAIDU_TRANSFER_EMPTY", category: "user", retryable: false
+      });
+    }
+    const body = new URLSearchParams();
+    body.set("shareid", context.shareId);
+    body.set("from", context.shareUk);
+    body.set("bdstoken", context.bdstoken);
+    body.set("fs_id", JSON.stringify(ids.map(Number)));
+    body.set("item_num", String(ids.length));
+    if (context.sekey) body.set("randsk", context.sekey);
+    let result;
+    try {
+      result = await requestJson(fetchImpl, createUrl("/share/transfer", { logid: context.logid }), {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+        body: body.toString(),
+        credentials: "include",
+        signal
+      });
+    } catch (error) {
+      throw addSigningDiagnostic(error, "转存", context);
+    }
+    return { errno: Number(result?.errno || 0), transferred: ids.length };
+  }
+
+  async function renameFile({ path, newname, signal } = {}) {
+    const context = shareContext();
+    const filePath = String(path || "");
+    const newName = String(newname || "");
+    if (!filePath || !newName) {
+      throw new BaiduApiError("缺少重命名参数", {
+        code: "BAIDU_RENAME_PARAMS_MISSING", category: "user", retryable: false
+      });
+    }
+    const body = new URLSearchParams();
+    body.set("async", "0");
+    body.set("filelist", JSON.stringify([{ path: filePath, newname: newName }]));
+    body.set("bdstoken", context.bdstoken);
+    let result;
+    try {
+      result = await requestJson(fetchImpl, createUrl("/api/filemanager", { opera: "rename", logid: context.logid }), {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+        body: body.toString(),
+        credentials: "include",
+        signal
+      });
+    } catch (error) {
+      throw addSigningDiagnostic(error, "重命名", context);
+    }
+    return { errno: Number(result?.errno || 0) };
+  }
+
   return {
     ensureVerified,
     fetchPage,
@@ -650,6 +708,8 @@ export function createBaiduClient({ fetchImpl = fetch, pageData, passcode: provi
     scanShare,
     shareCode,
     searchPersonalFiles,
-    resolvePersonalFile
+    resolvePersonalFile,
+    transferShareFiles,
+    renameFile
   };
 }

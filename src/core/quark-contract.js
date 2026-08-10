@@ -1,5 +1,5 @@
-const API_BASE = "https://drive.quark.cn/1/clouddrive";
-const PC_API_BASE = "https://drive-pc.quark.cn/1/clouddrive";
+export const API_BASE = "https://drive.quark.cn/1/clouddrive";
+export const PC_API_BASE = "https://drive-pc.quark.cn/1/clouddrive";
 const UC_PC_API_BASE = "https://pc-api.uc.cn/1/clouddrive";
 
 // Desktop Quark client User-Agent — LinkSwift sends the same kind of UA on

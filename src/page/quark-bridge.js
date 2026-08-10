@@ -41,5 +41,13 @@ export function installQuarkBridge(options) {
 
 if (typeof window !== "undefined") {
   const client = createBridgeQuarkClient(window.fetch.bind(window), window.location.href);
-  installQuarkBridge({ target: window, client });
+  installQuarkBridge({
+    target: window,
+    client,
+    extraOperations: {
+      saveShareFiles: (payload) => client.saveShareFiles(payload || {}),
+      listPersonalFiles: (payload) => client.listPersonalFiles(payload || {}),
+      resolvePersonalDownload: (payload) => client.resolvePersonalDownload(payload || {})
+    }
+  });
 }

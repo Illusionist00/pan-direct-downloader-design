@@ -638,3 +638,53 @@ test("requires an OAuth token for personal-disk operations", async () => {
       error.message.includes("尚未授权")
   );
 });
+
+test("transfers share files to the personal disk with the page session", async () => {
+  const calls = [];
+  const client = createBaiduClient({
+    fetchImpl: async (url, init) => {
+      calls.push({ url: String(url), init });
+      return jsonResponse({ errno: 0 });
+    },
+    pageData,
+    shareUrl: SHARE_URL
+  });
+
+  const result = await client.transferShareFiles({ fsIds: [111, 222] });
+
+  assert.equal(calls.length, 1);
+  const url = new URL(calls[0].url);
+  assert.equal(url.pathname, "/share/transfer");
+  const body = new URLSearchParams(calls[0].init.body);
+  assert.equal(body.get("shareid"), "15842440208");
+  assert.equal(body.get("from"), "3795641812");
+  assert.equal(body.get("bdstoken"), "page-token");
+  assert.equal(body.get("item_num"), "2");
+  assert.deepEqual(JSON.parse(body.get("fs_id")), [111, 222]);
+  assert.equal(result.errno, 0);
+  assert.equal(result.transferred, 2);
+});
+
+test("renames a personal-disk file through filemanager", async () => {
+  const calls = [];
+  const client = createBaiduClient({
+    fetchImpl: async (url, init) => {
+      calls.push({ url: String(url), init });
+      return jsonResponse({ errno: 0 });
+    },
+    pageData,
+    shareUrl: SHARE_URL
+  });
+
+  const result = await client.renameFile({ path: "/movie.mp4", newname: "movie.mp4.txt" });
+
+  assert.equal(calls.length, 1);
+  const url = new URL(calls[0].url);
+  assert.equal(url.pathname, "/api/filemanager");
+  assert.equal(url.searchParams.get("opera"), "rename");
+  const body = new URLSearchParams(calls[0].init.body);
+  assert.equal(body.get("async"), "0");
+  assert.deepEqual(JSON.parse(body.get("filelist")), [{ path: "/movie.mp4", newname: "movie.mp4.txt" }]);
+  assert.equal(body.get("bdstoken"), "page-token");
+  assert.equal(result.errno, 0);
+});

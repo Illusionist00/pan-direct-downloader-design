@@ -133,3 +133,64 @@ test("BaiduProvider reports a missing personal-disk file", async () => {
   assert.equal(result.found, false);
   assert.match(result.message, /保存/);
 });
+
+test("txt accelerate transfers, renames, signs, and restores the name", async () => {
+  const calls = [];
+  const client = {
+    async transferShareFiles(payload) {
+      calls.push({ op: "transferShareFiles", payload });
+      return { errno: 0 };
+    },
+    async searchPersonalFiles(payload) {
+      calls.push({ op: "searchPersonalFiles", payload });
+      return { found: true, fsid: "fs-1", path: "/movie.mp4", name: payload.name, size: payload.size };
+    },
+    async renameFile(payload) {
+      calls.push({ op: "renameFile", payload });
+      return { errno: 0 };
+    },
+    async resolvePersonalFile(payload) {
+      calls.push({ op: "resolvePersonalFile", payload });
+      return { fsid: payload.fsid, downloadUrl: "https://d.pcs.baidu.com/movie.mp4.txt?auth=1" };
+    }
+  };
+  const provider = createBaiduProvider({ client });
+  provider._baidu.setTxtAccelerate(true);
+  provider._baidu.setAccessToken("access-token");
+
+  const results = await provider.signUrl([{
+    id: "share-1", rawId: "share-1", name: "movie.mp4", size: 50 * 1024 * 1024
+  }], { concurrency: 1 });
+  const signed = results.get("share-1");
+
+  assert.equal(signed.source, "txt-accelerated");
+  assert.equal(signed.url, "https://d.pcs.baidu.com/movie.mp4.txt?auth=1");
+  assert.deepEqual(signed.restore, { path: "/movie.mp4", newname: "movie.mp4" });
+  assert.deepEqual(calls.map((c) => c.op), [
+    "transferShareFiles", "searchPersonalFiles", "renameFile", "resolvePersonalFile"
+  ]);
+
+  await provider.finalizeTask({ signedUrl: signed });
+  const restore = calls.filter((c) => c.op === "renameFile").at(-1);
+  assert.deepEqual(restore.payload, { path: "/movie.mp4", newname: "movie.mp4" });
+});
+
+test("txt accelerate is off by default and skips files over 300MB", async () => {
+  const calls = [];
+  const client = {
+    async resolveFile(file) {
+      calls.push({ op: "resolveFile", file });
+      return { fid: file.fid, file_name: file.name, size: file.size, downloadUrl: "https://d.pcs.baidu.com/normal" };
+    }
+  };
+  const provider = createBaiduProvider({ client });
+  provider._baidu.setAccessToken("access-token");
+
+  const small = await provider.signUrl([{ id: "s1", rawId: "s1", name: "a.txt", size: 100 }], { concurrency: 1 });
+  assert.equal(small.get("s1").source, "web");
+
+  provider._baidu.setTxtAccelerate(true);
+  const big = await provider.signUrl([{ id: "b1", rawId: "b1", name: "big.mp4", size: 500 * 1024 * 1024 }], { concurrency: 1 });
+  assert.equal(big.get("b1").source, "web");
+  assert.equal(calls.every((c) => c.op === "resolveFile"), true);
+});

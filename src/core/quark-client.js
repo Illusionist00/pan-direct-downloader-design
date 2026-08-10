@@ -1,9 +1,13 @@
 import {
+  API_BASE,
+  PC_API_BASE,
+  PC_USER_AGENT,
   buildDetailRequest,
   buildDownloadRequest,
   buildPcDownloadRequest,
   buildUcPcDownloadRequest,
   buildTokenRequest,
+  normalizeDownloadUrl,
   parseShareId,
   validateResolvedFile
 } from "./quark-contract.js";
@@ -204,5 +208,78 @@ export function createQuarkClient({ fetchImpl = fetch, shareUrl }) {
     return results.filter((r) => r.ok);
   }
 
-  return { ensureToken, fetchPage, probePcLink, probeEndpoint, resolveAllEndpoints, pwdId, resolveFile, scanShare };
+  async function saveShareFiles({ fileIds = [], toPdirFid = "0", signal } = {}) {
+    const token = await ensureToken();
+    const ids = (Array.isArray(fileIds) ? fileIds : []).filter((id) => id !== undefined && id !== null && id !== "").map(String);
+    if (ids.length === 0) {
+      throw new QuarkApiError("缺少要转存的文件标识");
+    }
+    const response = await requestJson(fetchImpl, {
+      url: `${API_BASE}/share/sharepage/save?pr=ucpro&fr=pc`,
+      init: {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json;charset=UTF-8" },
+        body: JSON.stringify({
+          fid_list: ids,
+          fid_token_list: [],
+          to_pdir_fid: String(toPdirFid || "0"),
+          pwd_id: pwdId,
+          stoken: token,
+          pdir_fid: "0",
+          pdir_save_all: false,
+          exclude_fids: [],
+          scene: "link"
+        }),
+        signal
+      }
+    });
+    return { taskId: String(response?.data?.task_id || "") };
+  }
+
+  async function listPersonalFiles({ pdirFid = "0", pageSize = 100, signal } = {}) {
+    const url = new URL(`${API_BASE}/file/list`);
+    const params = {
+      pr: "ucpro", fr: "pc", pdir_fid: String(pdirFid || "0"),
+      _size: String(pageSize), _fetch_share: "0", _fetch_total: "1"
+    };
+    Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+    const response = await requestJson(fetchImpl, { url: url.toString(), init: { method: "GET", credentials: "include", signal } });
+    return {
+      items: Array.isArray(response?.data?.list) ? response.data.list : [],
+      total: Number(response?.metadata?._total || 0)
+    };
+  }
+
+  async function resolvePersonalDownload({ fid, signal } = {}) {
+    const fileId = String(fid || "").trim();
+    if (!fileId) {
+      throw new QuarkApiError("缺少个人网盘文件标识");
+    }
+    const response = await requestJson(fetchImpl, {
+      url: `${PC_API_BASE}/file/download?entry=ft&fr=pc&pr=ucpro&sys=win32&ve=2.5.56`,
+      init: {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json;charset=UTF-8",
+          "User-Agent": PC_USER_AGENT
+        },
+        body: JSON.stringify({ fids: [fileId] }),
+        signal
+      }
+    });
+    const raw = Array.isArray(response?.data) ? response.data[0] : null;
+    if (!raw) {
+      throw new QuarkApiError("夸克未返回个人网盘下载地址");
+    }
+    return {
+      fid: String(raw.fid || fileId),
+      name: String(raw.file_name || ""),
+      size: Number(raw.size || 0),
+      downloadUrl: normalizeDownloadUrl(raw.download_url)
+    };
+  }
+
+  return { ensureToken, fetchPage, probePcLink, probeEndpoint, resolveAllEndpoints, pwdId, resolveFile, scanShare, saveShareFiles, listPersonalFiles, resolvePersonalDownload };
 }
