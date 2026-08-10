@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "网盘分享下载助手",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "递归解析受支持的网盘分享并按原目录结构下载。",
   "permissions": [
     "downloads",

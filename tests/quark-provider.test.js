@@ -230,3 +230,40 @@ test("uses an injected Quark client for scan, signing, and PC probing", async ()
   ]);
 });
 
+
+
+test("scan forwards the passcode to the Quark client", async () => {
+  const calls = [];
+  const client = {
+    async scanShare(options) {
+      calls.push(options);
+      return { files: [], directories: [], failures: [], warnings: [] };
+    }
+  };
+  const provider = createQuarkProvider({ client });
+  await provider.scan({ passcode: "abcd" });
+  assert.equal(calls[0].passcode, "abcd");
+});
+
+test("maps a passcode-required error to an auth failure", async () => {
+  const provider = createQuarkProvider({
+    client: {
+      async scanShare() {
+        throw {
+          code: "QUARK_PASSCODE_REQUIRED",
+          message: "该分享需要提取码，请输入提取码后重试",
+          retryable: false
+        };
+      }
+    }
+  });
+  await assert.rejects(
+    () => provider.scan(),
+    (error) => {
+      assert.equal(error.code, "QUARK_PASSCODE_REQUIRED");
+      assert.equal(error.category, "auth");
+      assert.equal(error.retryable, false);
+      return true;
+    }
+  );
+});

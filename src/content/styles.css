@@ -569,6 +569,30 @@ select:focus-visible {
   opacity: 0.72;
 }
 
+.notice-passcode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  max-width: 260px;
+}
+
+.notice-passcode-input {
+  background: #ffffff;
+  border: 1px solid #d9dce1;
+  border-radius: 4px;
+  color: #1f2329;
+  flex: 1 1 110px;
+  font-size: 12px;
+  min-width: 0;
+  padding: 3px 6px;
+}
+
+.notice-passcode-input:focus {
+  border-color: #1769e0;
+  outline: none;
+}
+
 .file-message {
   font-size: 11px;
   grid-column: 2 / -1;

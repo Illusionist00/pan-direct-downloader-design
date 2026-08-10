@@ -727,6 +727,32 @@ function installUi() {
       text.className = "notice-message";
       text.textContent = message.message || message.text;
       content.appendChild(text);
+      if (message.passcodeRequired) {
+        const form = document.createElement("form");
+        form.className = "notice-passcode";
+        const input = document.createElement("input");
+        input.className = "notice-passcode-input";
+        input.type = "text";
+        input.autocomplete = "off";
+        input.placeholder = "输入提取码";
+        input.setAttribute("aria-label", "分享提取码");
+        const confirm = document.createElement("button");
+        confirm.type = "submit";
+        confirm.className = "notice-action";
+        confirm.textContent = "确认提取码";
+        form.appendChild(input);
+        form.appendChild(confirm);
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const passcode = String(input.value || "").trim();
+          if (!passcode) {
+            input.focus();
+            return;
+          }
+          void scanShare({ passcode });
+        });
+        content.appendChild(form);
+      }
       element.appendChild(content);
       if (message.retry) {
         const retry = document.createElement("button");
@@ -950,7 +976,7 @@ function installUi() {
     renderFiles();
   }
 
-  async function scanShare({ useVisibleItems = false } = {}) {
+  async function scanShare({ useVisibleItems = false, passcode = "" } = {}) {
     if (operationRunning) return;
     operationRunning = true;
     abortController = new AbortController();
@@ -960,7 +986,7 @@ function installUi() {
         bridge: providerCall,
         onEvent: dispatch,
         signal: abortController.signal,
-        scanOptions: { useVisibleItems }
+        scanOptions: { useVisibleItems, passcode }
       });
     } catch {
       // scanShareWorkflow already reports scan errors and cancellation.

@@ -53,13 +53,38 @@ async function requestJson(fetchImpl, request) {
   return body;
 }
 
+function isPasscodeRequiredError(error) {
+  const message = String(error?.message || "");
+  return (
+    message.includes("提取码") ||
+    message.includes("访问密码") ||
+    message.includes("提取码错误")
+  );
+}
+
 export function createQuarkClient({ fetchImpl = fetch, shareUrl }) {
   const pwdId = parseShareId(shareUrl);
   let stoken = "";
 
   async function ensureToken(passcode = "") {
     if (stoken) return stoken;
-    const response = await requestJson(fetchImpl, buildTokenRequest(pwdId, passcode));
+    let response;
+    try {
+      response = await requestJson(fetchImpl, buildTokenRequest(pwdId, passcode));
+    } catch (error) {
+      if (isPasscodeRequiredError(error)) {
+        const passcodeError = new QuarkApiError("该分享需要提取码，请输入提取码后重试", {
+          apiCode: error.apiCode,
+          status: error.status,
+          cause: error
+        });
+        passcodeError.code = "QUARK_PASSCODE_REQUIRED";
+        passcodeError.category = "auth";
+        passcodeError.retryable = false;
+        throw passcodeError;
+      }
+      throw error;
+    }
     stoken = String(response?.data?.stoken || "");
     if (!stoken) {
       throw new QuarkApiError("夸克未返回分享令牌");

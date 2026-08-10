@@ -100,6 +100,7 @@ function quarkErrorToDownloadError(error) {
   let category = error?.category || "network";
   if (!error?.category && user.code === "QUARK_FILE_SIZE_LIMIT") category = "limit";
   else if (!error?.category && user.code === "QUARK_SESSION_EXPIRED") category = "auth";
+  else if (!error?.category && user.code === "QUARK_PASSCODE_REQUIRED") category = "auth";
   else if (!error?.category && user.code === "CANCELLED") category = "user";
   return createDownloadError(user.code, user.message, {
     category,
@@ -136,7 +137,8 @@ export function createQuarkProvider({ fetchImpl, shareUrl, client: injectedClien
         pageSize: options.pageSize,
         maxDepth: options.maxDepth,
         maxFiles: options.maxFiles,
-        signal: options.signal
+        signal: options.signal,
+        passcode: String(options.passcode || "")
       });
       const files = (result.files || []).map(quarkItemToCloudItem);
       return {

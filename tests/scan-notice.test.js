@@ -38,3 +38,12 @@ test("identifies failed directories with their Baidu error code", () => {
     message: "联机补丁：该目录暂不可访问（百度错误码 -20）"
   });
 });
+
+
+test("offers a passcode input for passcode-protected Quark shares", () => {
+  const notice = getScanNotice({ code: "QUARK_PASSCODE_REQUIRED" });
+
+  assert.equal(notice.passcodeRequired, true);
+  assert.equal(notice.retry, true);
+  assert.match(notice.message, /提取码/);
+});

@@ -4,15 +4,22 @@ const SESSION_ERROR_CODES = new Set([
   "QUARK_SESSION_EXPIRED"
 ]);
 
+const PASSCODE_REQUIRED_CODES = new Set(["QUARK_PASSCODE_REQUIRED"]);
+
 export function getScanNotice(error) {
   const isSessionError = SESSION_ERROR_CODES.has(String(error?.code || ""));
-  return {
+  const isPasscodeRequired = PASSCODE_REQUIRED_CODES.has(String(error?.code || ""));
+  const notice = {
     title: "扫描文件列表失败",
     message: isSessionError
       ? "未检测到有效的网盘登录状态。请先在当前页面登录网盘账号，完成后刷新页面，再重新扫描。"
-      : String(error?.message || "读取分享文件列表时发生错误，请刷新页面后重试。"),
+      : isPasscodeRequired
+        ? "该分享设置了提取码，请输入提取码后重新扫描。"
+        : String(error?.message || "读取分享文件列表时发生错误，请刷新页面后重试。"),
     retry: true
   };
+  if (isPasscodeRequired) notice.passcodeRequired = true;
+  return notice;
 }
 
 export function getFolderFailureNotice(failures) {

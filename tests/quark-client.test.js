@@ -322,3 +322,56 @@ test("does not use the PC endpoint for non-size web errors", async () => {
   assert.equal(requests.length, 2);
   assert.equal(requests.some((request) => request.url.includes("drive-pc.quark.cn")), false);
 });
+
+
+test("reports a passcode-protected share with QUARK_PASSCODE_REQUIRED", async () => {
+  const fetchImpl = async (url) => {
+    if (String(url).includes("/token?")) {
+      return jsonResponse(
+        { code: 32002, message: "需要提取码" },
+        { ok: false, status: 401 }
+      );
+    }
+    throw new Error(`unexpected URL: ${url}`);
+  };
+  const client = createQuarkClient({
+    fetchImpl,
+    shareUrl: "https://pan.quark.cn/s/dfab107b0f9c"
+  });
+
+  await assert.rejects(
+    () => client.scanShare(),
+    (error) => {
+      assert.equal(error.code, "QUARK_PASSCODE_REQUIRED");
+      assert.equal(error.category, "auth");
+      assert.equal(error.retryable, false);
+      return true;
+    }
+  );
+});
+
+test("sends the passcode on the token request and scans successfully", async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url: String(url), init });
+    if (String(url).includes("/token?")) {
+      const body = JSON.parse(init.body);
+      if (body.passcode !== "1234") {
+        return jsonResponse({ code: 32002, message: "需要提取码" }, { ok: false, status: 401 });
+      }
+      return jsonResponse({ code: 0, data: { stoken: "live-token" } });
+    }
+    if (String(url).includes("/detail")) {
+      return jsonResponse({ code: 0, data: { list: [] }, metadata: { _total: 0 } });
+    }
+    throw new Error(`unexpected URL: ${url}`);
+  };
+  const client = createQuarkClient({
+    fetchImpl,
+    shareUrl: "https://pan.quark.cn/s/dfab107b0f9c"
+  });
+
+  const result = await client.scanShare({ passcode: "1234" });
+  assert.equal(result.files.length, 0);
+  assert.equal(JSON.parse(calls[0].init.body).passcode, "1234");
+});
