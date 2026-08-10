@@ -23,12 +23,37 @@ const ENDPOINT_USER_AGENTS = {
   ucpc: UC_PC_USER_AGENT
 };
 
-// Speed probe: download a tiny chunk from each candidate to find the fastest
-// endpoint. Done in parallel, ~2-3s overhead, but often worth it because the
-// UC or PC endpoint can be 2-10x faster than the web endpoint on non-member
-// accounts.
-const SPEED_PROBE_SIZE = 64 * 1024;
+// Speed probe: download a small chunk from each candidate to find the fastest
+// endpoint. Run once per session (see ENDPOINT_CACHE_TTL_MS) so a larger,
+// more accurate sample is affordable. The UC or PC endpoint can be 2-10x
+// faster than the web endpoint on non-member accounts.
+const SPEED_PROBE_SIZE = 512 * 1024;
 const SPEED_PROBE_TIMEOUT_MS = 5000;
+
+// Session-level cache for the fastest Quark endpoint. Re-probing every file
+// wastes bandwidth and adds seconds of latency per file; the fastest endpoint
+// rarely changes mid-session, so cache it and re-probe every few minutes.
+const ENDPOINT_CACHE_TTL_MS = 5 * 60 * 1000;
+
+function createEndpointCache() {
+  let entry = null;
+  return {
+    get() {
+      if (!entry) return null;
+      if (Date.now() - entry.at >= ENDPOINT_CACHE_TTL_MS) {
+        entry = null;
+        return null;
+      }
+      return entry;
+    },
+    set(source) {
+      entry = { source: String(source || "web"), at: Date.now() };
+    },
+    clear() {
+      entry = null;
+    }
+  };
+}
 
 async function probeEndpointSpeed(signedUrl, { fetchImpl, signal }) {
   const controller = new AbortController();
@@ -112,6 +137,7 @@ function quarkErrorToDownloadError(error) {
 export function createQuarkProvider({ fetchImpl, shareUrl, client: injectedClient } = {}) {
   const client = injectedClient || createQuarkClient({ fetchImpl, shareUrl });
   let cancelled = false;
+  const endpointCache = createEndpointCache();
 
   function matches(url) {
     try {
@@ -183,10 +209,26 @@ export function createQuarkProvider({ fetchImpl, shareUrl, client: injectedClien
         const resolved = await client.resolveFile(quarkFile);
         return signedFromResolved(resolved);
       }
+
+      // Reuse the session's fastest endpoint while the cache is fresh so
+      // batches do not re-probe every file (probes cost time and bandwidth).
+      const cached = endpointCache.get();
+      if (cached && typeof client.probeEndpoint === "function") {
+        try {
+          const resolved = await client.probeEndpoint(quarkFile, cached.source);
+          return signedFromResolved({
+            ...resolved,
+            source: resolved?.endpoint || cached.source
+          });
+        } catch {
+          endpointCache.clear(); // cached endpoint no longer signs — re-probe
+        }
+      }
+
       // Try every endpoint in parallel, then measure the download speed of
-      // each one and pick the fastest. Usually adds 2-3 seconds but can
-      // dramatically improve speed on non-member accounts when the UC or PC
-      // endpoint has a looser rate limit.
+      // each one and pick the fastest. The probe runs through the page bridge
+      // when available so the CDN request is made from the share page origin
+      // (no content-script CORS limits); otherwise fall back to local fetch.
       const candidates = await client.resolveAllEndpoints(quarkFile);
       if (candidates.length === 0) {
         // Fall back to the classic resolveFile path so the correct error
@@ -195,27 +237,54 @@ export function createQuarkProvider({ fetchImpl, shareUrl, client: injectedClien
         return signedFromResolved(resolved);
       }
       if (candidates.length === 1) {
+        endpointCache.set(candidates[0].source);
         return signedFromResolved(candidates[0]);
       }
       const signedCandidates = candidates.map(signedFromResolved);
-      // In tests or environments without fetch, just return the first one.
-      const fetchImpl = (typeof fetch !== "undefined") ? fetch : null;
-      if (!fetchImpl) return signedCandidates[0];
-      const probeResults = await Promise.all(
-        signedCandidates.map((s) =>
-          probeEndpointSpeed(s, { fetchImpl, signal })
-        )
-      );
+      let probeResults;
+      if (typeof client.probeDownloadSpeed === "function") {
+        probeResults = await Promise.all(
+          signedCandidates.map((s) =>
+            client.probeDownloadSpeed({
+              url: s.url,
+              headers: s.headers || null,
+              bytes: SPEED_PROBE_SIZE
+            })
+              .then((r) => ({
+                source: s.source,
+                ok: Boolean(r?.ok),
+                bps: Number(r?.bps || 0),
+                bytes: Number(r?.bytes || 0),
+                durationMs: Number(r?.durationMs || 0)
+              }))
+              .catch(() => ({ source: s.source, ok: false, bps: 0, bytes: 0, durationMs: 0 }))
+          )
+        );
+      } else {
+        // In tests or environments without fetch, just return the first one.
+        const fetchImpl = (typeof fetch !== "undefined") ? fetch : null;
+        if (!fetchImpl) {
+          endpointCache.set(signedCandidates[0].source);
+          return signedCandidates[0];
+        }
+        probeResults = await Promise.all(
+          signedCandidates.map((s) =>
+            probeEndpointSpeed(s, { fetchImpl, signal })
+          )
+        );
+      }
       const best = probeResults
         .filter((r) => r.ok && r.bps > 0)
         .sort((a, b) => b.bps - a.bps)[0];
       if (!best) {
         // All probes failed — use the first candidate and let the real
         // download decide whether to report an error.
+        endpointCache.set(signedCandidates[0].source);
         return signedCandidates[0];
       }
       const winner = signedCandidates.find((c) => c.source === best.source)
         || signedCandidates[0];
+      endpointCache.set(winner.source);
       return winner;
     } catch (error) {
       if (error?.name === "AbortError") {

@@ -267,3 +267,96 @@ test("maps a passcode-required error to an auth failure", async () => {
     }
   );
 });
+
+
+test("reuses the session's fastest endpoint for later files", async () => {
+  const calls = [];
+  const client = {
+    async resolveAllEndpoints(file) {
+      calls.push({ op: "resolveAllEndpoints", file });
+      return [{
+        fid: file.fid,
+        file_name: file.name,
+        size: file.size,
+        downloadUrl: "https://download.quark.cn/a?auth=1",
+        source: "web",
+        ok: true
+      }];
+    },
+    async probeEndpoint(file, endpoint) {
+      calls.push({ op: "probeEndpoint", endpoint, file });
+      return {
+        endpoint,
+        source: endpoint,
+        fid: file.fid,
+        host: "download.quark.cn",
+        downloadUrl: "https://download.quark.cn/b?auth=1"
+      };
+    },
+    async resolveFile(file) {
+      calls.push({ op: "resolveFile", file });
+      return {
+        fid: file.fid,
+        file_name: file.name,
+        size: file.size,
+        downloadUrl: "https://download.quark.cn/c?auth=1"
+      };
+    }
+  };
+  const provider = createQuarkProvider({ client });
+  const items = [
+    { id: "f1", rawId: "f1", name: "a.mp4", size: 10 * 1024 * 1024, metadata: { shareFidToken: "t1" } },
+    { id: "f2", rawId: "f2", name: "b.mp4", size: 10 * 1024 * 1024, metadata: { shareFidToken: "t2" } }
+  ];
+  const first = await provider.signUrl([items[0]], { concurrency: 1 });
+  const second = await provider.signUrl([items[1]], { concurrency: 1 });
+
+  assert.equal(first.get("f1").url, "https://download.quark.cn/a?auth=1");
+  assert.equal(second.get("f2").url, "https://download.quark.cn/b?auth=1");
+  assert.deepEqual(calls.map((c) => c.op), ["resolveAllEndpoints", "probeEndpoint"]);
+  assert.equal(calls[1].endpoint, "web");
+});
+
+test("re-probes after the cached endpoint stops signing", async () => {
+  const calls = [];
+  const client = {
+    async resolveAllEndpoints(file) {
+      calls.push({ op: "resolveAllEndpoints", file });
+      return [{
+        fid: file.fid,
+        file_name: file.name,
+        size: file.size,
+        downloadUrl: "https://download.quark.cn/a?auth=1",
+        source: "web",
+        ok: true
+      }];
+    },
+    async probeEndpoint(file, endpoint) {
+      calls.push({ op: "probeEndpoint", endpoint, file });
+      throw new Error("sign failed");
+    },
+    async resolveFile(file) {
+      calls.push({ op: "resolveFile", file });
+      return {
+        fid: file.fid,
+        file_name: file.name,
+        size: file.size,
+        downloadUrl: "https://download.quark.cn/c?auth=1"
+      };
+    }
+  };
+  const provider = createQuarkProvider({ client });
+  const items = [
+    { id: "f1", rawId: "f1", name: "a.mp4", size: 10 * 1024 * 1024, metadata: { shareFidToken: "t1" } },
+    { id: "f2", rawId: "f2", name: "b.mp4", size: 10 * 1024 * 1024, metadata: { shareFidToken: "t2" } }
+  ];
+  await provider.signUrl([items[0]], { concurrency: 1 });
+  const second = await provider.signUrl([items[1]], { concurrency: 1 });
+
+  assert.equal(second.get("f2").url, "https://download.quark.cn/a?auth=1");
+  assert.deepEqual(calls.map((c) => c.op), [
+    "resolveAllEndpoints",
+    "probeEndpoint",
+    "resolveAllEndpoints"
+  ]);
+});

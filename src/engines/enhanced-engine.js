@@ -22,12 +22,12 @@ const ENGINE_NAME = "增强多线程下载";
 const ENGINE_TYPE = ENGINE_TYPES.BUILTIN;
 
 const DEFAULT_SETTINGS = {
-  chunkSize: 256 * 1024,        // 256 KB — smaller chunks = faster recovery on slow links
-  concurrencyMin: 1,
+  chunkSize: 512 * 1024,        // 512 KB — balanced request overhead vs slow-link recovery
+  concurrencyMin: 2,
   concurrencyMax: 16,
-  concurrencyInitial: 1,        // start low and ramp up to find the sweet spot
-  concurrencyCooldownMs: 3000,  // wait longer between increases to measure speed
-  concurrencyIncreaseAfter: 5,  // require more consecutive successes before +1
+  concurrencyInitial: 6,        // start near the middle so speed ramps up quickly
+  concurrencyCooldownMs: 1000,  // shorter cooldown reaches full concurrency sooner
+  concurrencyIncreaseAfter: 2,  // fewer successes between increases
   maxRetries: 3,
   useFsa: true,                  // use File System Access API when available
   resumeEnabled: true            // persist progress to IndexedDB

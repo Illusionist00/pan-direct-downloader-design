@@ -1640,8 +1640,28 @@
     pc: PC_USER_AGENT,
     ucpc: UC_PC_USER_AGENT
   };
-  var SPEED_PROBE_SIZE = 64 * 1024;
+  var SPEED_PROBE_SIZE = 512 * 1024;
   var SPEED_PROBE_TIMEOUT_MS = 5e3;
+  var ENDPOINT_CACHE_TTL_MS = 5 * 60 * 1e3;
+  function createEndpointCache() {
+    let entry = null;
+    return {
+      get() {
+        if (!entry) return null;
+        if (Date.now() - entry.at >= ENDPOINT_CACHE_TTL_MS) {
+          entry = null;
+          return null;
+        }
+        return entry;
+      },
+      set(source) {
+        entry = { source: String(source || "web"), at: Date.now() };
+      },
+      clear() {
+        entry = null;
+      }
+    };
+  }
   async function probeEndpointSpeed(signedUrl, { fetchImpl, signal }) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), SPEED_PROBE_TIMEOUT_MS);
@@ -1719,6 +1739,7 @@
   function createQuarkProvider({ fetchImpl, shareUrl, client: injectedClient } = {}) {
     const client = injectedClient || createQuarkClient({ fetchImpl, shareUrl });
     let cancelled = false;
+    const endpointCache = createEndpointCache();
     function matches(url) {
       try {
         const u = new URL(url);
@@ -1778,27 +1799,64 @@
           const resolved = await client.resolveFile(quarkFile);
           return signedFromResolved(resolved);
         }
+        const cached = endpointCache.get();
+        if (cached && typeof client.probeEndpoint === "function") {
+          try {
+            const resolved = await client.probeEndpoint(quarkFile, cached.source);
+            return signedFromResolved({
+              ...resolved,
+              source: resolved?.endpoint || cached.source
+            });
+          } catch {
+            endpointCache.clear();
+          }
+        }
         const candidates = await client.resolveAllEndpoints(quarkFile);
         if (candidates.length === 0) {
           const resolved = await client.resolveFile(quarkFile);
           return signedFromResolved(resolved);
         }
         if (candidates.length === 1) {
+          endpointCache.set(candidates[0].source);
           return signedFromResolved(candidates[0]);
         }
         const signedCandidates = candidates.map(signedFromResolved);
-        const fetchImpl2 = typeof fetch !== "undefined" ? fetch : null;
-        if (!fetchImpl2) return signedCandidates[0];
-        const probeResults = await Promise.all(
-          signedCandidates.map(
-            (s) => probeEndpointSpeed(s, { fetchImpl: fetchImpl2, signal })
-          )
-        );
+        let probeResults;
+        if (typeof client.probeDownloadSpeed === "function") {
+          probeResults = await Promise.all(
+            signedCandidates.map(
+              (s) => client.probeDownloadSpeed({
+                url: s.url,
+                headers: s.headers || null,
+                bytes: SPEED_PROBE_SIZE
+              }).then((r) => ({
+                source: s.source,
+                ok: Boolean(r?.ok),
+                bps: Number(r?.bps || 0),
+                bytes: Number(r?.bytes || 0),
+                durationMs: Number(r?.durationMs || 0)
+              })).catch(() => ({ source: s.source, ok: false, bps: 0, bytes: 0, durationMs: 0 }))
+            )
+          );
+        } else {
+          const fetchImpl2 = typeof fetch !== "undefined" ? fetch : null;
+          if (!fetchImpl2) {
+            endpointCache.set(signedCandidates[0].source);
+            return signedCandidates[0];
+          }
+          probeResults = await Promise.all(
+            signedCandidates.map(
+              (s) => probeEndpointSpeed(s, { fetchImpl: fetchImpl2, signal })
+            )
+          );
+        }
         const best = probeResults.filter((r) => r.ok && r.bps > 0).sort((a, b) => b.bps - a.bps)[0];
         if (!best) {
+          endpointCache.set(signedCandidates[0].source);
           return signedCandidates[0];
         }
         const winner = signedCandidates.find((c) => c.source === best.source) || signedCandidates[0];
+        endpointCache.set(winner.source);
         return winner;
       } catch (error) {
         if (error?.name === "AbortError") {
@@ -1963,6 +2021,15 @@
       },
       probePcLink(file) {
         return bridgeCall(bridge, "probePcLink", file);
+      },
+      resolveAllEndpoints(file) {
+        return bridgeCall(bridge, "resolveAllEndpoints", file);
+      },
+      probeEndpoint(file, endpoint) {
+        return bridgeCall(bridge, "probeEndpoint", { file, endpoint });
+      },
+      probeDownloadSpeed(payload) {
+        return bridgeCall(bridge, "probeDownloadSpeed", payload);
       }
     };
   }
@@ -4016,16 +4083,16 @@
   var ENGINE_NAME3 = "增强多线程下载";
   var ENGINE_TYPE3 = ENGINE_TYPES.BUILTIN;
   var DEFAULT_SETTINGS = {
-    chunkSize: 256 * 1024,
-    // 256 KB — smaller chunks = faster recovery on slow links
-    concurrencyMin: 1,
+    chunkSize: 512 * 1024,
+    // 512 KB — balanced request overhead vs slow-link recovery
+    concurrencyMin: 2,
     concurrencyMax: 16,
-    concurrencyInitial: 1,
-    // start low and ramp up to find the sweet spot
-    concurrencyCooldownMs: 3e3,
-    // wait longer between increases to measure speed
-    concurrencyIncreaseAfter: 5,
-    // require more consecutive successes before +1
+    concurrencyInitial: 6,
+    // start near the middle so speed ramps up quickly
+    concurrencyCooldownMs: 1e3,
+    // shorter cooldown reaches full concurrency sooner
+    concurrencyIncreaseAfter: 2,
+    // fewer successes between increases
     maxRetries: 3,
     useFsa: true,
     // use File System Access API when available

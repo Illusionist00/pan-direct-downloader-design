@@ -271,3 +271,28 @@ test("provider runtime rejects personal-disk operations when unsupported", async
       error?.retryable === false
   );
 });
+
+test("bridge-backed Quark client forwards endpoint selection operations", async () => {
+  const calls = [];
+  const client = createBridgeQuarkClient({
+    bridge: {
+      call(operation, payload) {
+        calls.push({ operation, payload });
+        if (operation === "resolveAllEndpoints") return Promise.resolve([{ source: "web" }]);
+        if (operation === "probeEndpoint") return Promise.resolve({ endpoint: "web" });
+        if (operation === "probeDownloadSpeed") return Promise.resolve({ ok: true, bps: 1000 });
+        return Promise.resolve({});
+      }
+    }
+  });
+  await client.resolveAllEndpoints({ fid: "f1" });
+  await client.probeEndpoint({ fid: "f1" }, "web");
+  await client.probeDownloadSpeed({ url: "https://download.quark.cn/x", bytes: 1024 });
+
+  assert.deepEqual(calls.map((c) => c.operation), [
+    "resolveAllEndpoints",
+    "probeEndpoint",
+    "probeDownloadSpeed"
+  ]);
+  assert.deepEqual(calls[1].payload, { file: { fid: "f1" }, endpoint: "web" });
+});

@@ -697,6 +697,7 @@
     target,
     client,
     triggerDownload = triggerPageDownload,
+    fetchImpl = typeof fetch !== "undefined" ? fetch : null,
     extraOperations = {}
   }) {
     let pageDownloadQueue = Promise.resolve();
@@ -743,6 +744,37 @@
       controller?.abort();
       return { cancelled: Boolean(controller) };
     };
+    const SPEED_PROBE_TIMEOUT_MS = 5e3;
+    const probePageSpeed = async (payload = {}) => {
+      const url = String(payload?.url || "");
+      if (!url || !fetchImpl) return { ok: false };
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), SPEED_PROBE_TIMEOUT_MS);
+      const startTs = Date.now();
+      try {
+        const response = await fetchImpl(url, {
+          method: "GET",
+          headers: {
+            ...payload?.headers || {},
+            Range: `bytes=0-${Math.max(0, Number(payload?.bytes || 256 * 1024) - 1)}`
+          },
+          signal: controller.signal
+        });
+        if (!response.ok) return { ok: false, status: response.status };
+        const buffer = await response.arrayBuffer();
+        const durationMs = Math.max(1, Date.now() - startTs);
+        return {
+          ok: true,
+          bps: buffer.byteLength * 1e3 / durationMs,
+          bytes: buffer.byteLength,
+          durationMs
+        };
+      } catch {
+        return { ok: false };
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    };
     const operations = {
       scanShare,
       cancelScan,
@@ -756,6 +788,25 @@
         }
         return client.probePcLink(payload);
       },
+      resolveAllEndpoints: (payload) => {
+        if (typeof client.resolveAllEndpoints !== "function") {
+          const error = new Error("当前网盘不支持多端点测速");
+          error.code = "ENDPOINT_UNSUPPORTED";
+          error.retryable = false;
+          throw error;
+        }
+        return client.resolveAllEndpoints(payload);
+      },
+      probeEndpoint: (payload) => {
+        if (typeof client.probeEndpoint !== "function") {
+          const error = new Error("当前网盘不支持端点测速");
+          error.code = "ENDPOINT_UNSUPPORTED";
+          error.retryable = false;
+          throw error;
+        }
+        return client.probeEndpoint(payload?.file, payload?.endpoint);
+      },
+      probeDownloadSpeed: (payload) => probePageSpeed(payload || {}),
       cancelPageDownload,
       startPageDownload,
       ...extraOperations

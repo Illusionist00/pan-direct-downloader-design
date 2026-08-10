@@ -319,3 +319,38 @@ test("generic page bridge can expose personal-disk search and signing for Baidu"
   assert.equal(resolved.ok, true);
   assert.equal(resolved.result.downloadUrl, "https://d.pcs.baidu.com/p1");
 });
+
+test("exposes Quark endpoint selection and speed probe operations", async () => {
+  const target = new EventTarget();
+  const client = {
+    resolveAllEndpoints: async (file) => [
+      { source: "pc", download_url: "https://download.quark.cn/pc", fid: file.fid }
+    ],
+    probeEndpoint: async (file, endpoint) => ({
+      endpoint,
+      source: endpoint,
+      downloadUrl: "https://download.quark.cn/pc?signed=1"
+    })
+  };
+  const uninstall = installQuarkBridge({
+    target,
+    client,
+    fetchImpl: async () => ({
+      ok: true,
+      async arrayBuffer() {
+        return new ArrayBuffer(1024);
+      }
+    })
+  });
+  const all = await request(target, "resolveAllEndpoints", { fid: "f1" });
+  const single = await request(target, "probeEndpoint", { file: { fid: "f1" }, endpoint: "pc" });
+  const speed = await request(target, "probeDownloadSpeed", { url: "https://download.quark.cn/pc", bytes: 1024 });
+  uninstall();
+
+  assert.equal(all.ok, true);
+  assert.equal(all.result[0].source, "pc");
+  assert.equal(single.ok, true);
+  assert.equal(single.result.endpoint, "pc");
+  assert.equal(speed.ok, true);
+  assert.ok(speed.result.bps > 0);
+});

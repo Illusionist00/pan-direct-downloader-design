@@ -102,6 +102,15 @@ export function createBridgeProviderClient({
     },
     probePcLink(file) {
       return bridgeCall(bridge, "probePcLink", file);
+    },
+    resolveAllEndpoints(file) {
+      return bridgeCall(bridge, "resolveAllEndpoints", file);
+    },
+    probeEndpoint(file, endpoint) {
+      return bridgeCall(bridge, "probeEndpoint", { file, endpoint });
+    },
+    probeDownloadSpeed(payload) {
+      return bridgeCall(bridge, "probeDownloadSpeed", payload);
     }
   };
 }
